@@ -23,7 +23,6 @@
             <a href="/catalogo-servicos">Catálogo</a>
             <a href="/base-de-conhecimento">Conhecimento</a>
             <a href="/notificacoes">Notificações<% if (locals.notificacoesNaoLidas) { %> (<%= locals.notificacoesNaoLidas %>)<% } %></a>
-            <a href="/admin">Índice</a>
 
             <% if ([1, 2, 3].includes(roleId)) { %>
                 <a href="/dashboard">Dashboard</a>
@@ -85,8 +84,7 @@
         '/gestao-ativos':'M3 4h18v13H3z M8 21h8 M12 17v4',
         '/logs':'M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5',
         '/IA':'M5 7h14v13H5z M12 3v4 M8 11h1 M15 11h1 M9 16h6',
-        '/configuracoes-user':'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',
-        '/admin':'M4 4h16v16H4z M9 4v16 M12 8h5 M12 12h5'
+        '/configuracoes-user':'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2'
     };
     document.querySelectorAll('.nav-links > a').forEach(link => {
         const pathData=navIcons[link.getAttribute('href')];

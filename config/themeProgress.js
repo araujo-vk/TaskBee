@@ -22,7 +22,7 @@ module.exports = function themeProgress(req, res, next) {
     if (req.method === 'POST' && path === '/base-de-conhecimento/artigos') id = 'first-article-created';
     if (req.method === 'POST' && path === '/configuracoes-user/update') id = 'profile-update';
     if (req.method === 'POST' && path === '/chamados/novo') id = 'first-ticket';
-    if (req.method === 'POST' && /^\/chamados\/\d+\/status$/.test(path) && req.body.status_id) {
+    if (req.method === 'POST' && /^\/chamados\/\d+\/status$/.test(path) && res.locals.statusChamadoAtualizado) {
       req.db.query('SELECT name FROM statuses WHERE id = ? AND tenant_id = ?',[req.body.status_id,user.tenantId]).then(([rows]) => {
         if (/^(resolvido|fechado|conclu[ií]do)$/i.test(rows[0]?.name || '')) {
           unlock(req.db,user,'first-closed');

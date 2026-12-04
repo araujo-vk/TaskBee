@@ -15,6 +15,7 @@
     <main class="container-form">
         <h2>Abrir Novo Chamado</h2>
         <% const dados = locals.valores || {}; %>
+        <% if (locals.erro) { %><p class="mensagem-erro" role="alert"><%= erro %></p><% } %>
         <form action="/chamados/novo" method="POST">
             <label for="titulo">Título do Chamado:</label>
             <input type="text" id="titulo" name="titulo" maxlength="200" value="<%= dados.titulo || '' %>" required>
@@ -23,15 +24,13 @@
             <textarea id="descricao" name="descricao" rows="5" required><%= dados.descricao || '' %></textarea>
 
             <label for="tipo">Tipo de Chamado:</label>
-            <select id="tipo" name="tipo" required>
-                <option value="incidente" <%= dados.tipo === 'incidente' ? 'selected' : '' %>>Incidente</option>
-                <option value="requisicao" <%= dados.tipo === 'requisicao' ? 'selected' : '' %>>Requisição</option>
-                <option value="problema" <%= dados.tipo === 'problema' ? 'selected' : '' %>>Problema</option>
-                <option value="mudanca" <%= dados.tipo === 'mudanca' ? 'selected' : '' %>>Mudança</option>
-                <option value="outro" <%= dados.tipo === 'outro' ? 'selected' : '' %>>Outro</option>
+            <select id="tipo" name="tipo" data-escolhido="<%= ticketTypes.some(type => type.id === dados.tipo) %>" required>
+                <% ticketTypes.forEach(type => { %>
+                    <option value="<%= type.id %>" <%= dados.tipo === type.id ? 'selected' : '' %>><%= type.name %></option>
+                <% }); %>
             </select>
 
-            <label for="category_id">Categoria:</label>
+            <label for="category_id">Tema (categoria):</label>
             <select id="category_id" name="category_id" required>
                 <option value="">Selecione uma categoria</option>
                 <% (categorias || []).forEach(categoria => { %>
@@ -40,6 +39,17 @@
                     </option>
                 <% }) %>
             </select>
+
+            <div id="askbee-classification-status" class="sr-only" role="status"></div>
+            <section id="askbee-classification" class="classificacao-sugerida" aria-labelledby="askbee-classification-title" hidden>
+                <h3 id="askbee-classification-title">Sugestões de classificação</h3>
+                <div class="classificacao-opcao" data-suggestion="tipo" hidden>
+                    <p></p><button type="button">Aplicar tipo</button>
+                </div>
+                <div class="classificacao-opcao" data-suggestion="categoria" hidden>
+                    <p></p><button type="button">Aplicar tema</button>
+                </div>
+            </section>
 
             <label for="priority_id">Prioridade:</label>
             <select id="priority_id" name="priority_id" required>
@@ -61,10 +71,11 @@
                 <% }) %>
             </select>
             
-            <button type="submit" class="btn-principal">Enviar Chamado</button>
+            <button type="submit" class="btn-principal novo-chamado-submit">Enviar Chamado</button>
         </form>
     </main>
 
     <%- include('partials/footer') %>
+    <script defer src="/js/askBee.js"></script>
 </body>
 </html>

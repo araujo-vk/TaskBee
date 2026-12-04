@@ -59,7 +59,7 @@
         <section class="secao-card">
             <h2>Regras Vigentes</h2>
             <div class="tabela-container">
-                <table class="tabela-padrao">
+                <table class="tabela-padrao tabela-compacta" role="table" aria-label="Regras vigentes de SLA">
                     <thead>
                         <tr>
                             <th>Prioridade</th>
@@ -71,13 +71,13 @@
                         <% if (politicasSla && politicasSla.length > 0) { %>
                             <% politicasSla.forEach(regra => { %>
                                 <tr>
-                                    <td>
+                                    <td data-label="Prioridade" class="tabela-destaque">
                                         <span class="tag-prioridade prioridade-<%= (regra.priority_name || '').toLowerCase() %>">
                                             <%= regra.priority_name %>
                                         </span>
                                     </td>
-                                    <td><strong><%= regra.response_time_hours %> h</strong></td>
-                                    <td><strong><%= regra.resolution_time_hours %> h</strong></td>
+                                    <td data-label="Prazo de resposta" class="tabela-valor-curto"><strong><%= regra.response_time_hours %> h</strong></td>
+                                    <td data-label="Prazo de solução" class="tabela-valor-curto"><strong><%= regra.resolution_time_hours %> h</strong></td>
                                 </tr>
                             <% }); %>
                         <% } else { %>

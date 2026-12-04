@@ -1,2 +1,25 @@
 <!DOCTYPE html><html lang="pt-br"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= artigo.title %> - TaskBee</title><link rel="stylesheet" href="/css/global.css"><link rel="stylesheet" href="/css/base-de-conhecimento.css"><%- include('partials/appearance') %>
-</head><body><%- include('partials/header') %><main id="conteudo-principal" class="kb-container artigo"><a href="/base-de-conhecimento">← Base de conhecimento</a><article><span><%= artigo.categoria || 'Geral' %></span><h1><%= artigo.title %></h1><small>Por <%= artigo.autor || 'Sistema' %> · <%= new Date(artigo.created_at).toLocaleDateString('pt-BR') %></small><div class="conteudo-artigo"><%= artigo.content %></div></article><section class="feedback-artigo"><p>Este artigo ajudou?</p><form action="/base-de-conhecimento/<%= artigo.id %>/feedback" method="POST"><button name="util" value="1">Sim</button><button name="util" value="0">Não</button></form></section></main><%- include('partials/footer') %></body></html>
+</head><body><%- include('partials/header') %>
+<main id="conteudo-principal" class="kb-container artigo">
+  <a href="/base-de-conhecimento">← Base de conhecimento</a>
+  <article>
+    <span class="kb-categoria"><%= artigo.categoria || 'Geral' %></span>
+    <h1><%= artigo.title %></h1>
+    <small>Por <%= artigo.autor || 'Sistema' %> · <%= new Date(artigo.created_at).toLocaleDateString('pt-BR') %></small>
+    <div class="conteudo-artigo"><%= artigo.content %></div>
+  </article>
+  <section class="feedback-artigo" aria-labelledby="kb-feedback-title">
+    <h2 id="kb-feedback-title">Este artigo ajudou?</h2>
+    <% if (locals.feedbackRegistrado) { %><p role="status">Obrigado. Sua avaliação foi registrada.</p><% } %>
+    <form action="/base-de-conhecimento/<%= artigo.id %>/feedback" method="POST">
+      <button type="submit" name="util" value="1">Sim</button>
+      <button type="submit" name="util" value="0" class="kb-secondary">Não</button>
+    </form>
+  </section>
+  <% if (locals.podeExcluir) { %>
+    <form class="kb-exclusao" action="/base-de-conhecimento/<%= artigo.id %>/excluir" method="POST" onsubmit="return confirm('Excluir este artigo? Ele sairá da base de conhecimento e das próximas consultas do AskBee.');">
+      <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
+      <button type="submit" class="btn-excluir">Excluir artigo</button>
+    </form>
+  <% } %>
+</main><%- include('partials/footer') %></body></html>

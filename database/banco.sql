@@ -1,8 +1,17 @@
 CREATE DATABASE IF NOT EXISTS banco;
 USE banco;
 
--- Ambiente de demonstração: recria todas as tabelas do TaskBee e apaga os dados anteriores.
+-- Ambiente de demonstração: recria as tabelas do TaskBee e apaga os dados anteriores.
 -- Faça backup antes de executar em um banco com informações que deseja preservar.
+-- Preserve a cota do AskBee entre reinstalações para não reabrir o orçamento da feira.
+CREATE TABLE IF NOT EXISTS askbee_fair_usage (
+    id TINYINT UNSIGNED PRIMARY KEY,
+    text_calls INT UNSIGNED NOT NULL DEFAULT 0,
+    web_calls INT UNSIGNED NOT NULL DEFAULT 0
+);
+
+INSERT IGNORE INTO askbee_fair_usage (id) VALUES (1);
+
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS audit_logs, notifications, ai_insights, ai_messages,
   ai_conversations, ai_classifications, kb_feedback, kb_articles, kb_categories,

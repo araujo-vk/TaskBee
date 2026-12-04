@@ -71,6 +71,15 @@ body main table { width:100%; border-collapse:collapse; text-align:left; font-si
 body main th { padding:15px 17px; background:var(--bg-input); color:var(--texto-principal); font-size:.7rem; font-weight:600; letter-spacing:.035em; border-bottom:1px solid var(--borda-forte); white-space:nowrap; }
 body main th a { color:inherit; }
 body main td { padding:16px 17px; border-bottom:1px solid var(--borda-elemento); color:var(--texto-principal); vertical-align:middle; line-height:1.55; }
+body main .tabela-compacta :is(th,td),
+body main .tabela-compacta :is(th,td) :where(*) {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+body main .tabela-compacta :is(th,td) { padding-inline: clamp(8px, 1.3cqi, 17px); }
+body main .tabela-compacta td.tabela-valor-curto,
+body main .tabela-compacta td.tabela-valor-curto :where(*) { white-space: nowrap; }
 body main tr:last-child td { border-bottom:0; }
 body main tbody tr:hover { background:var(--bg-hover); }
 body main .linha-atrasada { background:color-mix(in srgb,var(--estado-erro) 5%,var(--bg-cartao))!important; }
@@ -174,13 +183,13 @@ body .session-active { color:var(--estado-sucesso); }
 body hr { border:0; border-top:1px solid var(--borda-elemento); }
 
 @media(max-width:1200px) { body .filtros-chamados { grid-template-columns:repeat(2,minmax(0,1fr)); } body .cabecalho-dashboard .acoes-dashboard { float:none; margin:16px 0 0; } }
-@media(max-width:980px) { body .config-grid,body .kb-grade { grid-template-columns:1fr; } body .perfil-card { padding:24px; } body .secao-graficos { grid-template-columns:1fr; } }
+@media(max-width:980px) { body .config-grid { grid-template-columns:1fr; } body .perfil-card { padding:24px; } body .secao-graficos { grid-template-columns:1fr; } }
 @media(max-width:700px) {
   body .cards-metrica { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
   body .card-metrica { padding:20px 16px; min-height:140px; } body .metrica-valor { font-size:2.2rem; }
   body .card-metrica::after { right:12px; bottom:14px; width:26px; height:26px; }
   body .cards-kpi,body .grade-cadastros,body .form-servico,body .acoes-chamado,body .info-grid,body .form-row { grid-template-columns:1fr; }
-  body .kb-container header form,body .catalogo-container header form,body .kb-editor .linha { flex-wrap:wrap; }
+  body .kb-container header form,body .catalogo-container header form { flex-wrap:wrap; }
   body .filtros-chamados { padding:14px; gap:12px; }
   body main td,body main th { padding:12px; }
   body .barra-painel { gap:12px; flex-wrap:wrap; } body .barra-painel form { flex-basis:100%; min-width:0; }
@@ -208,12 +217,12 @@ body .form-tipo-ativo > label { flex-basis:200px; }
 body .catalogo-container header form,body .kb-container header form { flex-wrap:wrap; }
 body .catalogo-container header form > input,body .kb-container header form > input { flex:1 1 180px; }
 body .notificacao > div { min-width:0; }
-body .acoes-notificacao { flex-shrink:0; }
+body .acoes-notificacao { flex:0 1 auto; min-width:0; }
 body .conteudo-artigo,body .descricao-box,body pre { white-space:pre-wrap; overflow-wrap:anywhere; }
 body:has(> .site-header--app) > main.container-form { max-width:760px; }
 body:has(> .site-header--app) > main.container-detalhes { max-width:1100px; }
 @media(min-width:981px) and (max-width:1280px) {
-  body .config-grid,body .kb-grade,body .secao-graficos { grid-template-columns:minmax(0,1fr); }
+  body .config-grid,body .secao-graficos { grid-template-columns:minmax(0,1fr); }
   body .grade-cadastros { grid-template-columns:minmax(0,1fr); }
   body .formularios-importacao { grid-template-columns:minmax(0,1fr); }
   body .cabecalho-dashboard .acoes-dashboard { float:none; margin:16px 0 0; }
@@ -221,6 +230,72 @@ body:has(> .site-header--app) > main.container-detalhes { max-width:1100px; }
 @media(max-width:760px) {
   body .form-servico { grid-template-columns:minmax(0,1fr); }
   body .formularios-importacao { grid-template-columns:minmax(0,1fr); }
+  body main :is(.tabela-responsiva,.tabela-container,.tabela-wrapper):has(> .tabela-compacta) {
+    overflow: visible;
+    border: 0;
+  }
+}
+
+body main :is(.tabela-responsiva,.tabela-container,.tabela-wrapper):has(> .tabela-compacta) {
+  container: tabela / inline-size;
+}
+@container tabela (max-width: 740px) {
+  body main .tabela-compacta { display: block; min-width: 0; }
+  .tabela-compacta > tbody { display: grid; gap: 12px; }
+  .tabela-compacta > tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+    padding: 14px;
+    border: 1px solid var(--borda-elemento);
+    border-radius: 16px 16px 7px 16px;
+    background: var(--bg-cartao);
+  }
+  body main .tabela-compacta > tbody > tr > td {
+    display: block;
+    padding: 0;
+    border: 0;
+    overflow-x: auto;
+  }
+  .tabela-compacta td[data-label]::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    display: block;
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--texto-secundario);
+    margin-bottom: 3px;
+    white-space: normal;
+  }
+  .tabela-compacta :is(.tabela-destaque,.tabela-linha-inteira,td[colspan]) { grid-column: 1 / -1; }
+  .tabela-compacta .tabela-destaque { font-weight: 600; }
+  body main .tabela-compacta td :is(.tag-role,.tag-status,.tag-prioridade,.tag-sla,.tag-estado) { white-space: normal; }
+  .tabela-compacta td a { display: inline-block; margin: 0; text-decoration: underline; }
+  .tabela-compacta td :focus-visible { outline-offset: -2px; }
+
+  .tabela-compacta:not(.tabela-ordenavel) > thead,
+  body main .tabela-ordenavel > thead th:not(:has(a)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tabela-ordenavel > thead { display: block; margin-bottom: 12px; }
+  .tabela-ordenavel > thead > tr { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tabela-ordenavel > thead > tr::before {
+    content: 'Ordenar por';
+    flex-basis: 100%;
+    padding-inline: 7px;
+    font-weight: 600;
+    color: var(--texto-secundario);
+  }
+  body main .tabela-ordenavel th:has(a) { padding: 0; border: 0; background: transparent; }
+  .tabela-ordenavel th a { min-height: 36px; padding: 4px 7px; text-decoration: underline; }
+}
+@container tabela (max-width: 270px) {
+  .tabela-compacta > tbody > tr { grid-template-columns: minmax(0, 1fr); }
 }
 @media(max-width:600px) {
   body .acoes-notificacao,body .botoes-acao { width:100%; }

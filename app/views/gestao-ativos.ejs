@@ -75,7 +75,7 @@
         <section class="secao-card">
             <h2>Ativos Registrados</h2>
             <div class="tabela-container">
-                <table class="tabela-padrao">
+                <table class="tabela-padrao tabela-compacta" role="table" aria-label="Ativos registrados">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -92,18 +92,18 @@
                         <% if (ativos && ativos.length > 0) { %>
                             <% ativos.forEach(ativo => { %>
                                 <tr>
-                                    <td><strong>#<%= ativo.id %></strong></td>
-                                    <td><%= ativo.name %></td>
-                                    <td class="coluna-capitalizada"><%= ativo.category %></td>
-                                    <td><%= ativo.tipo || 'N/A' %></td>
-                                    <td><code><%= ativo.serial_number || 'N/A' %></code></td>
-                                    <td><%= ativo.responsavel || 'Não atribuído' %></td>
-                                    <td>
+                                    <td data-label="ID" class="tabela-valor-curto"><strong>#<%= ativo.id %></strong></td>
+                                    <td data-label="Nome" class="tabela-destaque"><%= ativo.name %></td>
+                                    <td data-label="Categoria" class="coluna-capitalizada"><%= ativo.category %></td>
+                                    <td data-label="Tipo"><%= ativo.tipo || 'N/A' %></td>
+                                    <td data-label="Nº de série" class="tabela-linha-inteira tabela-valor-curto"><code><%= ativo.serial_number || 'N/A' %></code></td>
+                                    <td data-label="Responsável"><%= ativo.responsavel || 'Não atribuído' %></td>
+                                    <td data-label="Status">
                                         <span class="tag-status ativo-<%= (ativo.status || '').toLowerCase() %>">
                                             <%= ativo.status %>
                                         </span>
                                     </td>
-                                    <td><%= ativo.acquired_at ? new Date(ativo.acquired_at).toLocaleDateString('pt-BR') : 'Não informada' %></td>
+                                    <td data-label="Aquisição" class="tabela-valor-curto"><%= ativo.acquired_at ? new Date(ativo.acquired_at).toLocaleDateString('pt-BR') : 'Não informada' %></td>
                                 </tr>
                             <% }); %>
                         <% } else { %>

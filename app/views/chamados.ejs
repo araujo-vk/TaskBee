@@ -11,10 +11,11 @@
 </head>
 <body>
     <%- include('partials/header') %>
+    <% const periodoVisao = filtros.periodo ? `&periodo=${filtros.periodo}` : ''; %>
 
     <main id="conteudo-principal" class="conteudo-chamados">
         <div class="cabecalho-chamados">
-            <nav class="visoes-chamados" aria-label="Visualização de chamados"><a href="/chamados?visao=ativos" <%= filtros.visao === 'ativos' ? 'aria-current="page"' : '' %>>Em aberto</a><a href="/chamados?visao=fechados" <%= filtros.visao === 'fechados' ? 'aria-current="page"' : '' %>>Fechados</a><a href="/chamados?visao=todos" <%= filtros.visao === 'todos' ? 'aria-current="page"' : '' %>>Todos</a></nav>
+            <nav class="visoes-chamados" aria-label="Visualização de chamados"><a href="/chamados?visao=ativos<%= periodoVisao %>" <%= filtros.visao === 'ativos' ? 'aria-current="page"' : '' %>>Em aberto</a><a href="/chamados?visao=fechados<%= periodoVisao %>" <%= filtros.visao === 'fechados' ? 'aria-current="page"' : '' %>>Fechados</a><a href="/chamados?visao=todos<%= periodoVisao %>" <%= filtros.visao === 'todos' ? 'aria-current="page"' : '' %>>Todos</a></nav>
             <h2>Lista de Chamados</h2>
             <div class="acoes-lista-chamados">
                 <% if (usuario && [1, 2, 3].includes(Number(usuario.roleId))) { %>
@@ -24,8 +25,15 @@
             </div>
         </div>
 
+        <% if (locals.chamadoExcluido) { %>
+            <p class="mensagem-sucesso" role="status">Chamado excluído.</p>
+        <% } %>
+        <% if (filtros.periodo) { %>
+            <p class="texto-secundario">Período do painel · <%= filtros.periodo === 'todos' ? 'Todo o histórico' : `Últimos ${filtros.periodo} dias` %></p>
+        <% } %>
         <form class="filtros-chamados" action="/chamados" method="GET">
             <input type="hidden" name="visao" value="<%= filtros.visao %>"><input type="hidden" name="dashboard" value="<%= filtros.dashboard %>">
+            <input type="hidden" name="periodo" value="<%= filtros.periodo %>">
             <label>Buscar <input type="search" name="busca" value="<%= filtros.busca %>" placeholder="ID, título ou descrição"></label>
             <label>Status <select name="status_id"><option value="">Todos</option><% status.forEach(item => { %><option value="<%= item.id %>" <%= Number(filtros.statusId) === Number(item.id) ? 'selected' : '' %>><%= item.name %></option><% }) %></select></label>
             <label>Prioridade <select name="prioridade_id"><option value="">Todas</option><% prioridades.forEach(item => { %><option value="<%= item.id %>" <%= Number(filtros.prioridadeId) === Number(item.id) ? 'selected' : '' %>><%= item.name %></option><% }) %></select></label>
@@ -35,7 +43,7 @@
         </form>
 
         <div class="tabela-responsiva">
-            <table class="tabela-chamados">
+            <table class="tabela-chamados tabela-compacta tabela-ordenavel" role="table" aria-label="Lista de chamados">
                 <thead>
                     <tr>
                         <th>
@@ -81,15 +89,15 @@
                     <% } else { %>
                         <% chamados.forEach(c => { %>
                             <tr>
-                                <td>#<%= c.id %></td>
-                                <td><strong><%= c.titulo %></strong></td>
-                                <td><%= c.solicitante %></td>
-                                <td><%= c.tipo %></td>
-                                <td><%= c.categoria || '—' %></td>
-                                <td><%= c.prioridade || '—' %></td>
-                                <td><%= c.status %></td>
-                                <td><%= new Date(c.dataCriacao).toLocaleDateString('pt-BR') %></td>
-                                <td><a href="/chamados/<%= c.id %>" class="link-detalhes">Ver Detalhes</a></td>
+                                <td data-label="ID" class="tabela-valor-curto">#<%= c.id %></td>
+                                <td data-label="Título" class="tabela-destaque"><strong><%= c.titulo %></strong></td>
+                                <td data-label="Solicitante" class="tabela-linha-inteira"><%= c.solicitante %></td>
+                                <td data-label="Tipo" class="tabela-valor-curto"><%= nomesTipoChamado.get(c.tipo) || c.tipo || '—' %></td>
+                                <td data-label="Categoria"><%= c.categoria || '—' %></td>
+                                <td data-label="Prioridade"><%= c.prioridade || '—' %></td>
+                                <td data-label="Estado"><%= c.status %></td>
+                                <td data-label="Data" class="tabela-valor-curto"><%= new Date(c.dataCriacao).toLocaleDateString('pt-BR') %></td>
+                                <td data-label="Ações" class="tabela-linha-inteira tabela-valor-curto"><a href="/chamados/<%= c.id %>" class="link-detalhes">Ver Detalhes</a></td>
                             </tr>
                         <% }) %>
                     <% } %>

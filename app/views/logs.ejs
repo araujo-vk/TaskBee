@@ -19,7 +19,7 @@
         </div>
 
         <div class="tabela-responsiva">
-            <table class="tabela-chamados">
+            <table class="tabela-chamados tabela-compacta" role="table" aria-label="Logs de auditoria">
                 <thead>
                     <tr>
                         <th>Data</th>
@@ -33,11 +33,11 @@
                     <% if (logs && logs.length > 0) { %>
                         <% logs.forEach(log => { %>
                             <tr>
-                                <td><%= new Date(log.created_at).toLocaleString('pt-PT') %></td>
-                                <td><strong><%= log.responsavel || 'Sistema' %></strong></td>
-                                <td><span class="tag-estado"><%= log.action %></span></td>
-                                <td><%= log.entity %></td>
-                                <td><%= log.details %></td>
+                                <td data-label="Data" class="tabela-linha-inteira tabela-valor-curto"><%= new Date(log.created_at).toLocaleString('pt-PT') %></td>
+                                <td data-label="Responsável"><strong><%= log.responsavel || 'Sistema' %></strong></td>
+                                <td data-label="Ação"><span class="tag-estado"><%= log.action %></span></td>
+                                <td data-label="Entidade"><%= log.entity %></td>
+                                <td data-label="Detalhes" class="tabela-linha-inteira"><%= log.details %></td>
                             </tr>
                         <% }) %>
                     <% } else { %>

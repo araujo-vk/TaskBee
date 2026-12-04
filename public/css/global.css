@@ -31,7 +31,7 @@ button:disabled { cursor:not-allowed; opacity:.6; }
 :focus-visible { outline:3px solid var(--cor-link); outline-offset:4px; }
 ::selection { background:var(--cor-amarelo); color:var(--texto-botao); }
 main { min-width:0; }
-main p, main li, main label, main td { overflow-wrap:anywhere; }
+main p, main li, main label { overflow-wrap:anywhere; }
 main h1,main h2,main h3,main h4 { color:var(--texto-principal); line-height:1.25; }
 main input,main select,main textarea { max-width:100%; color:var(--texto-principal); background:var(--bg-input); }
 .tabela-container { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }

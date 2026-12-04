@@ -53,7 +53,7 @@
 
         <h3 class="subtitulo-secao">Usuários Pendentes de Aprovação</h3>
         <div class="tabela-responsiva margin-bottom-grande">
-            <table class="tabela-chamados">
+            <table class="tabela-chamados tabela-compacta tabela-ordenavel" role="table" aria-label="Vinculações pendentes">
                 <thead>
                     <tr>
                         <% const ativosParams = `sortAtivos=${sortAtivosAtual}&orderAtivos=${orderAtivosAtual}`; %>
@@ -69,12 +69,12 @@
                     <% if (typeof usuariosPendentes !== 'undefined' && usuariosPendentes.length > 0) { %>
                         <% usuariosPendentes.forEach(usuario => { %>
                             <tr>
-                                <td><strong><%= usuario.nome %></strong></td>
-                                <td><%= usuario.departamento || 'Não informado' %></td>
-                                <td><%= usuario.role %></td>
-                                <td><%= usuario.email %></td>
-                                <td><%= usuario.dataCriacao.toLocaleDateString('pt-BR') %></td>
-                                <td>
+                                <td data-label="Nome" class="tabela-destaque"><strong><%= usuario.nome %></strong></td>
+                                <td data-label="Departamento"><%= usuario.departamento || 'Não informado' %></td>
+                                <td data-label="Perfil solicitado"><%= usuario.role %></td>
+                                <td data-label="E-mail" class="tabela-linha-inteira tabela-valor-curto"><%= usuario.email %></td>
+                                <td data-label="Data da solicitação" class="tabela-valor-curto"><%= usuario.dataCriacao.toLocaleDateString('pt-BR') %></td>
+                                <td data-label="Ações" class="tabela-linha-inteira">
                                     <div class="botoes-acao-linha">
                                         <form action="/gestao-usuarios/processar" method="POST">
                                             <input type="hidden" name="usuarioId" value="<%= usuario.id %>">
@@ -101,7 +101,7 @@
 
         <h3 class="subtitulo-secao">Usuários Ativos</h3>
         <div class="tabela-responsiva">
-            <table class="tabela-chamados">
+            <table class="tabela-chamados tabela-compacta tabela-ordenavel" role="table" aria-label="Usuários ativos">
                 <thead>
                     <tr>
                         <th><a href="/gestao-usuarios?sortAtivos=nome&orderAtivos=<%= sortAtivosAtual === 'nome' && orderAtivosAtual === 'asc' ? 'desc' : 'asc' %>">Nome</a></th>
@@ -115,12 +115,12 @@
                 <tbody>
                     <% usuariosAtivos.forEach(usuario => { %>
                     <tr>
-                        <td><strong><%= usuario.nome %></strong></td>
-                        <td><%= usuario.departamento || 'Sem departamento' %></td>
-                        <td><span class="tag-role"><%= usuario.role %></span></td>
-                        <td><%= usuario.email %></td>
-                        <td><%= usuario.dataCriacao ? new Date(usuario.dataCriacao).toLocaleDateString('pt-BR') : '' %></td>
-                        <td><a href="/gestao-usuarios/editar/<%= usuario.id %>" class="link-detalhes">Editar</a></td>
+                        <td data-label="Nome" class="tabela-destaque"><strong><%= usuario.nome %></strong></td>
+                        <td data-label="Departamento"><%= usuario.departamento || 'Sem departamento' %></td>
+                        <td data-label="Nível de acesso"><span class="tag-role"><%= usuario.role %></span></td>
+                        <td data-label="E-mail" class="tabela-linha-inteira tabela-valor-curto"><%= usuario.email %></td>
+                        <td data-label="Data de criação" class="tabela-valor-curto"><%= usuario.dataCriacao ? new Date(usuario.dataCriacao).toLocaleDateString('pt-BR') : '' %></td>
+                        <td data-label="Ação"><a href="/gestao-usuarios/editar/<%= usuario.id %>" class="link-detalhes">Editar</a></td>
                     </tr>
                     <% }) %>
                 </tbody>
@@ -129,8 +129,8 @@
 
         <% if (usuariosInativos && usuariosInativos.length) { %>
             <h3 class="subtitulo-secao usuarios-inativos-titulo">Usuários Inativos</h3>
-            <div class="tabela-responsiva"><table class="tabela-chamados"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Ação</th></tr></thead><tbody>
-                <% usuariosInativos.forEach(item => { %><tr><td><%= item.nome %></td><td><%= item.email %></td><td><%= item.role %></td><td><form action="/gestao-usuarios/reativar/<%= item.id %>" method="POST"><button class="btn-aceitar" type="submit">Reativar</button></form></td></tr><% }) %>
+            <div class="tabela-responsiva"><table class="tabela-chamados tabela-compacta" role="table" aria-label="Usuários inativos"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Ação</th></tr></thead><tbody>
+                <% usuariosInativos.forEach(item => { %><tr><td data-label="Nome" class="tabela-destaque"><%= item.nome %></td><td data-label="E-mail" class="tabela-linha-inteira tabela-valor-curto"><%= item.email %></td><td data-label="Perfil"><%= item.role %></td><td data-label="Ação"><form action="/gestao-usuarios/reativar/<%= item.id %>" method="POST"><button class="btn-aceitar" type="submit">Reativar</button></form></td></tr><% }) %>
             </tbody></table></div>
         <% } %>
     </main>

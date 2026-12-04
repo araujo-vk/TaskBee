@@ -62,6 +62,7 @@ function lerCsv(conteudo, separador = ';') {
 }
 
 function escaparCampoCsv(valor, separador = ';') {
+  if (valor instanceof Date) return Number.isNaN(valor.getTime()) ? '' : valor.toISOString();
   let texto = valor === null || valor === undefined ? '' : String(valor);
   if (/^[=+\-@]/.test(texto.trim())) texto = `'${texto}`;
 

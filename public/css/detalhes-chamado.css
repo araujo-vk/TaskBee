@@ -107,6 +107,7 @@
 }
 
 .acoes-chamado select,
+.acoes-chamado textarea,
 .form-comentario textarea {
     width: 100%;
     padding: 10px;
@@ -116,6 +117,9 @@
     color: var(--texto-principal);
     font: inherit;
 }
+
+.campo-solucao:not([hidden]) { display: grid; gap: 6px; }
+.campo-solucao small { color: var(--texto-secundario); }
 
 .acoes-chamado button,
 .form-comentario button {

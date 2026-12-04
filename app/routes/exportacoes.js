@@ -1,6 +1,15 @@
 const { possuiPerfil } = require('../../config/roleMiddleware');
 const { enviarCsv } = require('../../config/csv');
 
+const chamadoFinalizado = "LOWER(COALESCE(s.name, '')) IN ('resolvido', 'fechado', 'concluido', 'concluído')";
+const resolvidoEm = 'COALESCE(st.resolved_at, t.closed_at)';
+const resolucaoAtrasada = `CASE
+  WHEN st.resolution_due_at IS NULL THEN NULL
+  WHEN ${resolvidoEm} IS NOT NULL THEN IF(${resolvidoEm} > st.resolution_due_at, 'Sim', 'Não')
+  WHEN ${chamadoFinalizado} THEN NULL
+  ELSE IF(NOW() > st.resolution_due_at, 'Sim', 'Não')
+END`;
+
 function validarAcesso(usuario, resposta, perfis) {
   if (!usuario) {
     resposta.redirect('/login');
@@ -26,13 +35,8 @@ module.exports = function (app) {
                solicitante.name AS solicitante, responsavel.name AS responsavel,
                s.name AS status, p.name AS prioridade, c.name AS categoria,
                srv.name AS servico, st.response_due_at, st.resolution_due_at,
-               st.responded_at, st.resolved_at,
-               CASE
-                 WHEN st.resolution_due_at < NOW()
-                      AND LOWER(COALESCE(s.name, '')) NOT IN ('resolvido', 'fechado', 'concluido', 'concluído')
-                 THEN 'Sim'
-                 ELSE 'Não'
-               END AS sla_atrasado
+               st.responded_at, ${resolvidoEm} AS resolved_at,
+               ${resolucaoAtrasada} AS sla_atrasado
         FROM tickets t
         LEFT JOIN users solicitante ON solicitante.id = t.requester_id AND solicitante.tenant_id = t.tenant_id
         LEFT JOIN users responsavel ON responsavel.id = t.assigned_to AND responsavel.tenant_id = t.tenant_id
@@ -67,14 +71,15 @@ module.exports = function (app) {
     try {
       const [registros] = await req.db.query(`
         SELECT t.id AS ticket_id, t.title, p.name AS prioridade, s.name AS status,
-               st.response_due_at, st.resolution_due_at, st.responded_at, st.resolved_at,
-               CASE WHEN st.response_due_at < NOW() AND st.responded_at IS NULL THEN 'Sim' ELSE 'Não' END AS resposta_atrasada,
+               st.response_due_at, st.resolution_due_at, st.responded_at, ${resolvidoEm} AS resolved_at,
                CASE
-                 WHEN st.resolution_due_at < NOW()
-                      AND LOWER(COALESCE(s.name, '')) NOT IN ('resolvido', 'fechado', 'concluido', 'concluído')
-                 THEN 'Sim'
-                 ELSE 'Não'
-               END AS resolucao_atrasada
+                 WHEN st.response_due_at IS NULL THEN NULL
+                 WHEN st.responded_at IS NOT NULL THEN IF(st.responded_at > st.response_due_at, 'Sim', 'Não')
+                 WHEN ${resolvidoEm} IS NOT NULL THEN IF(${resolvidoEm} > st.response_due_at, 'Sim', 'Não')
+                 WHEN ${chamadoFinalizado} THEN NULL
+                 ELSE IF(NOW() > st.response_due_at, 'Sim', 'Não')
+               END AS resposta_atrasada,
+               ${resolucaoAtrasada} AS resolucao_atrasada
         FROM sla_tracking st
         INNER JOIN tickets t ON t.id = st.ticket_id AND t.tenant_id = st.tenant_id
         LEFT JOIN priorities p ON p.id = t.priority_id AND p.tenant_id = t.tenant_id

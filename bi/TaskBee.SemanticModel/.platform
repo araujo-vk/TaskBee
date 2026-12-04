@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "TaskBee"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a9167e5d-1610-4f3d-bbd6-2eb244286893"
+  }
+}

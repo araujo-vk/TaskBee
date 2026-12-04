@@ -1,2 +1,30 @@
 <!DOCTYPE html><html lang="pt-br"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AskBee - TaskBee</title><link rel="stylesheet" href="/css/global.css"><%- include('partials/appearance') %>
-</head><body><%- include('partials/header') %><main class="pagina-pendente"><h1>AskBee</h1><p>O assistente está em preparação.</p><a href="/base-de-conhecimento">Explorar a base de conhecimento</a></main><%- include('partials/footer') %></body></html>
+<link rel="stylesheet" href="/css/askbee.css">
+</head><body><%- include('partials/header') %>
+<main class="pagina-pendente askbee-page" id="conteudo-principal">
+  <header class="askbee-heading">
+    <div><h1>AskBee</h1><p>Encontre orientações de suporte na base de conhecimento da sua empresa.</p></div>
+    <a href="/base-de-conhecimento">Ver artigos</a>
+  </header>
+  <div class="askbee-conversation" hidden>
+    <section class="askbee-message askbee-message--user" aria-label="Sua pergunta"><strong>Você</strong><p id="askbee-sent-question"></p></section>
+    <section class="askbee-message askbee-message--assistant" aria-label="Resposta do AskBee">
+      <strong>AskBee</strong>
+      <p id="askbee-status" class="askbee-status" role="status"></p>
+      <div id="askbee-answer" class="askbee-conteudo" aria-live="polite"></div>
+    </section>
+  </div>
+  <form id="askbee-chat" class="askbee-composer">
+    <label for="askbee-question">Pergunta de suporte</label>
+    <textarea id="askbee-question" rows="3" minlength="3" maxlength="400" required placeholder="Como configurar a VPN?"></textarea>
+    <div class="askbee-composer-actions">
+      <% if (locals.askBeeWebEnabled !== false) { %>
+      <label class="askbee-web-option"><input type="checkbox" id="askbee-web" aria-describedby="askbee-web-info"> Consultar a internet se a base não responder</label>
+      <% } %>
+      <button type="submit">Perguntar</button>
+    </div>
+    <p id="askbee-web-info" class="askbee-help">Use perguntas genéricas e evite dados sensíveis. <%= locals.askBeeWebEnabled ? 'A geração por IA e a busca externa usam um serviço externo.' : 'A busca está restrita à base de conhecimento da sua empresa.' %></p>
+  </form>
+</main>
+<script defer src="/js/askBee.js"></script>
+<%- include('partials/footer') %></body></html>

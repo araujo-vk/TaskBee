@@ -1,16 +1,24 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { validarSessao, autorizarRota } = require('../config/authMiddleware');
 
 test('usuário sem sessão é enviado ao login em rota protegida', async () => {
-  const auth = require('../config/authMiddleware');
   const req = { path: '/chamados', session: {}, db: {} };
   const res = { locals: {}, redirect(destino) { this.destino = destino; } };
-  await auth(req, res, () => assert.fail('não deveria continuar'));
+  await validarSessao(req, res, () => autorizarRota(req, res, () => assert.fail('não deveria continuar')));
   assert.equal(res.destino, '/login');
 });
 
+test('validação de sessão deixa o visitante chegar ao fallback de rota inexistente', async () => {
+  const req = { path: '/pagina-inexistente', session: {} };
+  const res = { locals: {} };
+  let continuou = false;
+  await validarSessao(req, res, () => { continuou = true; });
+  assert.equal(continuou, true);
+  assert.equal(res.locals.usuarioLogado, null);
+});
+
 test('validação da sessão sempre inclui usuário e tenant', async () => {
-  const auth = require('../config/authMiddleware');
   const chamadas = [];
   const req = {
     path: '/chamados',
@@ -23,8 +31,15 @@ test('validação da sessão sempre inclui usuário e tenant', async () => {
   };
   const res = { locals: {}, redirect(destino) { this.destino = destino; } };
   let continuou = false;
-  await auth(req, res, () => { continuou = true; });
+  await validarSessao(req, res, () => autorizarRota(req, res, () => { continuou = true; }));
   assert.equal(continuou, true);
   assert.deepEqual(chamadas[0].parametros, [8, 4]);
   assert.equal(req.usuario.tenantId, 4);
+});
+
+test('solicitante autenticado continua sem acesso ao dashboard', () => {
+  const req = { path: '/dashboard', usuario: { roleId: 4 } };
+  const res = { redirect(destino) { this.destino = destino; } };
+  autorizarRota(req, res, () => assert.fail('acesso ao dashboard indevido'));
+  assert.equal(res.destino, '/erro/403');
 });

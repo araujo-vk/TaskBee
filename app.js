@@ -4,7 +4,8 @@ app.locals.themeCatalog = [...require('./config/themes').defaults, ...require('.
 const express = require('express');
 const db = require('./db');
 const bancoMiddleware = require('./config/bancoMiddleware');
-const authMiddleware = require('./config/authMiddleware');
+const { validarSessao, autorizarRota } = require('./config/authMiddleware');
+const themeProgress = require('./config/themeProgress');
 const session = require('express-session');
 const MySqlSessionStore = require('./config/mysqlSessionStore');
 const { cabecalhosSeguranca, protegerRequisicoes } = require('./config/securityMiddleware');
@@ -44,8 +45,7 @@ app.use(protegerRequisicoes);
 // 3. O banco precisa estar disponível antes da autenticação para validar
 // sessões antigas e contas que foram desativadas.
 app.use(bancoMiddleware);
-app.use(authMiddleware);
-app.use(require('./config/themeProgress'));
+app.use(validarSessao);
 
 // REMOVIDO: A linha require('./app/routes/index')(app); foi apagada 
 // para evitar que a rota index seja carregada duas vezes, já que o loop fará isso.
@@ -56,6 +56,12 @@ const path = require('path');
 // Caminho absoluto para a pasta de rotas
 const routesPath = path.join(__dirname, 'app/routes');
 
+// A autorização executa após o Express identificar uma rota existente.
+const registrarRotas = Object.fromEntries(['get', 'post'].map(metodo => [
+  metodo,
+  (caminho, ...handlers) => app[metodo](caminho, autorizarRota, themeProgress, ...handlers)
+]));
+
 // Lê todos os arquivos dentro da pasta
 fs.readdirSync(routesPath)
   .filter(file => file.endsWith('.js') && file !== 'error.js')
@@ -63,18 +69,10 @@ fs.readdirSync(routesPath)
   .forEach((file) => {
     const route = require(path.join(routesPath, file));
 
-    // Verifica se o que foi exportado é de fato uma função
-    if (typeof route === 'function') {
-      // O Express.Router() internamente é uma função com o nome 'router'
-      if (route.name === 'router') {
-        app.use('/', route);
-      } else {
-        // Rotas no padrão antigo que recebem a instância do (app) [ex: index_2.js]
-        route(app);
-      }
+    if (typeof route === 'function' && route.name !== 'router') {
+      route(registrarRotas);
     } else {
-      // Ignora arquivos que não exportam funções válidas, prevenindo o erro
-      console.warn(`[Aviso] O arquivo ${file} não exporta uma função ou Router válido e foi ignorado.`);
+      console.warn(`[Aviso] O arquivo ${file} não exporta uma função de registro de rotas e foi ignorado.`);
     }
   });
 

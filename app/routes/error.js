@@ -1,3 +1,5 @@
+const themeProgress = require('../../config/themeProgress');
+
 module.exports = function (app) {
   const errosPermitidos = [
     "400", "401", "402", "403", "404", "405", "406", "407", "408",
@@ -8,7 +10,7 @@ module.exports = function (app) {
   ];
 
   // 1. Rota direta para páginas de erro (Ex: /erro/404, /erro/500)
-  app.get("/erro/:codigo", function (request, response) {
+  app.get("/erro/:codigo", themeProgress, function (request, response) {
     const codigo = request.params.codigo;
 
     if (errosPermitidos.includes(codigo)) {

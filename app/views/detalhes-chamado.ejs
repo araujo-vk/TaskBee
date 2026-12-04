@@ -6,6 +6,7 @@
     <title>Detalhes do Chamado - TaskBee</title>
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/detalhes-chamado.css">
+    <link rel="stylesheet" href="/css/askbee.css">
     <link rel="shortcut icon" type="image/x-icon" href="/TaskBee-Icon.ico">
     <%- include('partials/appearance') %>
 </head>
@@ -43,9 +44,21 @@
         </section>
 
         <section class="descricao-box" aria-labelledby="descricao-chamado"><h2 id="descricao-chamado">Descrição</h2><p><%= chamado.description %></p></section>
+        <% if (equipe) { %>
+        <section class="secao-detalhe" aria-labelledby="askbee-diagnostico">
+            <h2 id="askbee-diagnostico">Sugestão do AskBee</h2>
+            <p>Gere apenas para chamados de demonstração sem dados sensíveis. O título e a descrição são enviados ao serviço de IA configurado.</p>
+            <button type="button" id="askbee-ticket" data-ticket="<%= chamado.id %>">Sugerir próximos passos</button>
+            <div id="askbee-ticket-result" class="askbee-conteudo" role="status"></div>
+        </section>
+        <script defer src="/js/askBee.js"></script>
+        <% } %>
 
         <% if (equipe) { %>
-            <section class="acoes-chamado" aria-label="Gestão do chamado">
+            <% if (locals.erroStatus) { %>
+                <p class="mensagem-erro" role="alert">Para finalizar o chamado, informe a solução em até 4.000 caracteres.</p>
+            <% } %>
+            <section id="gestao-chamado" class="acoes-chamado" aria-label="Gestão do chamado">
                 <form action="/chamados/<%= chamado.id %>/responsavel" method="POST">
                     <label for="tecnico_id">Responsável técnico</label>
                     <select name="tecnico_id" id="tecnico_id">
@@ -57,16 +70,24 @@
                 <form action="/chamados/<%= chamado.id %>/status" method="POST">
                     <label for="status_id">Status do chamado</label>
                     <select name="status_id" id="status_id" required>
-                        <% (status || []).forEach(item => { %><option value="<%= item.id %>" <%= Number(chamado.status_id) === Number(item.id) ? 'selected' : '' %>><%= item.name %></option><% }) %>
+                        <% (status || []).forEach(item => { %><option value="<%= item.id %>" data-finalizado="<%= item.final %>" <%= Number(chamado.status_id) === Number(item.id) ? 'selected' : '' %>><%= item.name %></option><% }) %>
                     </select>
+                    <% if (!locals.chamadoFinalizado) { %>
+                        <div id="campo-solucao" class="campo-solucao">
+                            <label for="solucao">Solução aplicada</label>
+                            <textarea id="solucao" name="solucao" maxlength="4000" rows="4" aria-describedby="ajuda-solucao"></textarea>
+                            <small id="ajuda-solucao">Obrigatória ao finalizar. O solicitante verá a solução nos comentários.</small>
+                        </div>
+                    <% } %>
                     <button type="submit">Atualizar status</button>
                 </form>
             </section>
-            <% if ([1, 2].includes(Number(usuario.roleId))) { %>
-                <form action="/chamados/<%= chamado.id %>/excluir" method="POST" onsubmit="return confirm('Arquivar este chamado? Ele deixará de aparecer nas listagens, mas o histórico será preservado.');">
-                    <button type="submit" class="btn-arquivar">Arquivar chamado</button>
-                </form>
-            <% } %>
+        <% } %>
+        <% if (locals.podeExcluir) { %>
+            <form action="/chamados/<%= chamado.id %>/excluir" method="POST" onsubmit="return confirm('Excluir este chamado? Ele sairá das listas e dos relatórios. O histórico e os anexos ficarão preservados.');">
+                <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
+                <button type="submit" class="btn-arquivar">Excluir chamado</button>
+            </form>
         <% } %>
 
         <section id="comentarios" class="secao-detalhe" aria-labelledby="titulo-comentarios">
@@ -103,7 +124,8 @@
                 <label for="arquivo_anexo">Adicionar anexo — PNG, JPG, PDF ou TXT, até 2 MB</label>
                 <input id="arquivo_anexo" type="file" accept=".png,.jpg,.jpeg,.pdf,.txt" required>
                 <input type="hidden" name="arquivo_nome" id="arquivo_nome">
-                <textarea name="arquivo_base64" id="arquivo_base64" hidden required></textarea>
+                <input type="hidden" name="arquivo_base64" id="arquivo_base64">
+                <p id="anexo-status" role="status"></p>
                 <button type="submit">Enviar anexo</button>
             </form>
         </section>
@@ -112,19 +134,43 @@
     </main>
     <%- include('partials/footer') %>
     <script>
+        const campoSolucao = document.getElementById('campo-solucao');
+        if (campoSolucao) {
+            const statusChamado = document.getElementById('status_id');
+            const solucao = document.getElementById('solucao');
+            const sincronizarSolucao = () => {
+                const finalizando = statusChamado.selectedOptions[0]?.dataset.finalizado === 'true';
+                campoSolucao.hidden = !finalizando;
+                solucao.disabled = !finalizando;
+                solucao.required = finalizando;
+            };
+            statusChamado.addEventListener('change', sincronizarSolucao);
+            sincronizarSolucao();
+        }
+
         document.getElementById('form-anexo').addEventListener('submit', function (evento) {
             const arquivo = document.getElementById('arquivo_anexo').files[0];
             const destino = document.getElementById('arquivo_base64');
-            if (!arquivo || destino.value) return;
+            const status = document.getElementById('anexo-status');
+            const botao = this.querySelector('button');
             evento.preventDefault();
-            if (arquivo.size > 2 * 1024 * 1024) return window.alert('O arquivo deve ter no máximo 2 MB.');
+            if (!arquivo || botao.disabled) return;
+            if (!arquivo.size || arquivo.size > 2 * 1024 * 1024) {
+                status.textContent = 'Selecione um arquivo não vazio de até 2 MB.';
+                return;
+            }
+            botao.disabled = true;
+            status.textContent = 'Preparando anexo…';
             const leitor = new FileReader();
             leitor.onload = () => {
                 document.getElementById('arquivo_nome').value = arquivo.name;
                 destino.value = leitor.result;
                 this.submit();
             };
-            leitor.onerror = () => window.alert('Não foi possível ler o arquivo.');
+            leitor.onerror = () => {
+                status.textContent = 'Não foi possível ler o arquivo. Tente novamente.';
+                botao.disabled = false;
+            };
             leitor.readAsDataURL(arquivo);
         });
     </script>

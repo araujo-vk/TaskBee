@@ -28,15 +28,13 @@ function pertenceAoPrefixo(caminho, prefixo) {
   return caminho === prefixo || caminho.startsWith(`${prefixo}/`);
 }
 
-module.exports = async function (req, res, next) {
-  const caminho = (req.path.replace(/\/+$/, '') || '/').toLowerCase();
-  const publica = rotasPublicas.has(caminho) || caminho.startsWith('/erro/');
+async function validarSessao(req, res, next) {
   res.locals.usuario = null;
   res.locals.usuarioLogado = null;
   res.locals.notificacoesNaoLidas = 0;
   function sessaoInvalida() {
     delete req.session.usuarioLogado;
-    return publica ? next() : res.redirect('/login');
+    return next();
   }
   const usuario = req.session && req.session.usuarioLogado;
 
@@ -85,13 +83,16 @@ module.exports = async function (req, res, next) {
 
   res.locals.usuario = usuario || null;
   res.locals.usuarioLogado = usuario || null;
+  return next();
+}
 
-  if (publica) {
-    return next();
-  }
+function autorizarRota(req, res, next) {
+  const caminho = (req.path.replace(/\/+$/, '') || '/').toLowerCase();
+  if (rotasPublicas.has(caminho)) return next();
 
+  const usuario = req.usuario;
   if (!usuario) {
-    if (req.path.startsWith('/api/')) {
+    if (caminho.startsWith('/api/')) {
       return res.status(401).json({ erro: 'Usuário não autenticado.' });
     }
 
@@ -105,4 +106,6 @@ module.exports = async function (req, res, next) {
   }
 
   return next();
-};
+}
+
+module.exports = { validarSessao, autorizarRota };

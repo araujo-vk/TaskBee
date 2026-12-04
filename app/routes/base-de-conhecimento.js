@@ -1,4 +1,6 @@
-const { possuiPerfil } = require('../../config/roleMiddleware');
+const { registrarLog } = require('../../config/logger');
+const { exigirPerfis, possuiPerfil } = require('../../config/roleMiddleware');
+const { comTransacao } = require('../../config/transaction');
 
 module.exports = function (app) {
   app.get('/base-de-conhecimento', async (req, res) => {
@@ -22,7 +24,11 @@ module.exports = function (app) {
         req.db.query(sql, parametros),
         req.db.query('SELECT id, name FROM kb_categories WHERE tenant_id = ? ORDER BY name', [usuario.tenantId])
       ]);
-      return res.render('base-de-conhecimento', { artigos, categorias, busca, equipe: possuiPerfil(usuario, 1, 2, 3), erro: req.query.erro || null, sucesso: req.query.sucesso || null });
+      return res.render('base-de-conhecimento', {
+        artigos, categorias, busca, equipe: possuiPerfil(usuario, 1, 2, 3),
+        erro: req.query.erro || null,
+        sucesso: req.query.excluido === '1' ? 'Artigo excluído.' : req.query.sucesso || null
+      });
     } catch (erro) {
       console.error('Erro ao carregar base de conhecimento:', erro);
       return res.status(500).send('Não foi possível carregar a base de conhecimento.');
@@ -59,25 +65,29 @@ module.exports = function (app) {
   app.get('/base-de-conhecimento/:id', async (req, res) => {
     const usuario = req.session.usuarioLogado;
     if (!usuario) return res.redirect('/login');
-    const conexao = await req.db.getConnection();
     try {
-      await conexao.beginTransaction();
-      const [artigos] = await conexao.query(`
-        SELECT a.id, a.title, a.content, a.views_count, a.created_at, c.name AS categoria, u.name AS autor
-        FROM kb_articles a
-        LEFT JOIN kb_categories c ON c.id = a.kb_category_id AND c.tenant_id = a.tenant_id
-        LEFT JOIN users u ON u.id = a.created_by AND u.tenant_id = a.tenant_id
-        WHERE a.id = ? AND a.tenant_id = ? AND a.is_published = TRUE
-      `, [req.params.id, usuario.tenantId]);
-      if (!artigos.length) { await conexao.rollback(); return res.redirect('/erro/404'); }
-      await conexao.query('UPDATE kb_articles SET views_count = views_count + 1 WHERE id = ? AND tenant_id = ?', [req.params.id, usuario.tenantId]);
-      await conexao.commit();
-      return res.render('artigo-conhecimento', { artigo: artigos[0] });
+      const artigo = await comTransacao(req.db, async conexao => {
+        const parametros = [req.params.id, usuario.tenantId];
+        const [artigos] = await conexao.query(`
+          SELECT a.id, a.title, a.content, a.views_count, a.created_at, c.name AS categoria, u.name AS autor
+          FROM kb_articles a
+          LEFT JOIN kb_categories c ON c.id = a.kb_category_id AND c.tenant_id = a.tenant_id
+          LEFT JOIN users u ON u.id = a.created_by AND u.tenant_id = a.tenant_id
+          WHERE a.id = ? AND a.tenant_id = ? AND a.is_published = TRUE
+        `, parametros);
+        if (!artigos.length) return null;
+        const [visualizacao] = await conexao.query(`
+          UPDATE kb_articles SET views_count = COALESCE(views_count, 0) + 1
+          WHERE id = ? AND tenant_id = ? AND is_published = TRUE
+        `, parametros);
+        return visualizacao.affectedRows ? artigos[0] : null;
+      });
+      if (!artigo) return res.redirect('/erro/404');
+      return res.render('artigo-conhecimento', {
+        artigo, podeExcluir: possuiPerfil(usuario, 1, 2), feedbackRegistrado: req.query.feedback === 'ok'
+      });
     } catch (erro) {
-      await conexao.rollback();
       return res.status(500).send('Não foi possível abrir o artigo.');
-    } finally {
-      conexao.release();
     }
   });
 
@@ -85,10 +95,39 @@ module.exports = function (app) {
     const usuario = req.session.usuarioLogado;
     if (!usuario) return res.redirect('/login');
     const util = req.body.util === '1';
-    const [artigo] = await req.db.query('SELECT id FROM kb_articles WHERE id = ? AND tenant_id = ? AND is_published = TRUE', [req.params.id, usuario.tenantId]);
-    if (!artigo.length) return res.redirect('/erro/404');
-    await req.db.query('DELETE FROM kb_feedback WHERE tenant_id = ? AND kb_article_id = ? AND user_id = ?', [usuario.tenantId, req.params.id, usuario.id]);
-    await req.db.query('INSERT INTO kb_feedback (tenant_id, kb_article_id, user_id, is_helpful) VALUES (?, ?, ?, ?)', [usuario.tenantId, req.params.id, usuario.id, util]);
+    const dados = [usuario.tenantId, req.params.id, usuario.id];
+    const registrado = await comTransacao(req.db, async conexao => {
+      const [artigos] = await conexao.query(`
+        SELECT id FROM kb_articles WHERE id = ? AND tenant_id = ? AND is_published = TRUE FOR UPDATE
+      `, [req.params.id, usuario.tenantId]);
+      if (!artigos.length) return false;
+      await conexao.query('DELETE FROM kb_feedback WHERE tenant_id = ? AND kb_article_id = ? AND user_id = ?', dados);
+      await conexao.query('INSERT INTO kb_feedback (tenant_id, kb_article_id, user_id, is_helpful) VALUES (?, ?, ?, ?)', [...dados, util]);
+      return true;
+    });
+    if (!registrado) return res.redirect('/erro/404');
     return res.redirect(`/base-de-conhecimento/${req.params.id}?feedback=ok`);
+  });
+
+  app.post('/base-de-conhecimento/:id/excluir', exigirPerfis(1, 2), async (req, res) => {
+    const usuario = req.usuario;
+    const artigoId = Number(req.params.id);
+    if (!Number.isSafeInteger(artigoId) || artigoId <= 0) return res.redirect('/erro/404');
+
+    try {
+      const excluido = await comTransacao(req.db, async conexao => {
+        const [resultado] = await conexao.query(`
+          UPDATE kb_articles SET is_published = FALSE WHERE id = ? AND tenant_id = ? AND is_published = TRUE
+        `, [artigoId, usuario.tenantId]);
+        if (!resultado.affectedRows) return false;
+        await registrarLog(conexao, usuario.tenantId, usuario.id, 'Excluir', 'Artigo', artigoId,
+          `Artigo #${artigoId} retirado da base de conhecimento.`, { obrigatorio: true });
+        return true;
+      });
+      return res.redirect(excluido ? '/base-de-conhecimento?excluido=1' : '/erro/404');
+    } catch (erro) {
+      console.error('Erro ao excluir artigo:', erro);
+      return res.status(500).send('Não foi possível excluir o artigo.');
+    }
   });
 };

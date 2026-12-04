@@ -1,0 +1,34 @@
+{
+  "name": "Colmeia",
+  "dataColors": [
+    "#28654D",
+    "#D69A24",
+    "#A34C3D",
+    "#587D8A",
+    "#80639A",
+    "#9E7139"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1D302A",
+  "tableAccent": "#28654D",
+  "good": "#28654D",
+  "neutral": "#D69A24",
+  "bad": "#A34C3D",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#1D302A"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 16,
+      "color": "#1D302A"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 38,
+      "color": "#1D302A"
+    }
+  }
+}

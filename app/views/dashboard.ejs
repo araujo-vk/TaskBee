@@ -19,7 +19,11 @@
         const prioridades = locals.porPrioridade || [];
         const filtro = locals.filtroAtivo || 'todos';
         const periodo = locals.periodoAtivo || '30';
-        const periodoQuery = `periodo=${encodeURIComponent(periodo)}`;
+        const linkChamados = (dashboard, visao = 'ativos') => {
+            const parametros = new URLSearchParams({ periodo, visao });
+            if (dashboard) parametros.set('dashboard', dashboard);
+            return `/chamados?${parametros}`;
+        };
         const valorKpi = valor => Number(valor || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
         const formatarDataHora = data => data ? new Date(data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'N/A';
     %>
@@ -27,8 +31,8 @@
     <main id="conteudo-principal" class="container-pagina">
         <div class="barra-painel">
             <form action="/chamados" method="GET" role="search">
-                <label class="sr-only" for="busca-painel">Buscar chamados</label>
-                <input id="busca-painel" type="search" name="busca" placeholder="Buscar chamados por título ou ID">
+                <label for="busca-painel">Buscar chamado por título ou ID</label>
+                <input id="busca-painel" type="search" name="busca" placeholder="Título ou ID">
                 <button type="submit">Buscar</button>
             </form>
             <a href="/chamados/novo">Novo chamado</a>
@@ -59,12 +63,12 @@
         </form>
 
         <section class="cards-metrica" aria-label="Indicadores de chamados">
-            <a href="/chamados?dashboard=atrasados" class="card-link"><div class="card-metrica atrasados destaque-alerta"><span class="metrica-titulo">SLA atrasado</span><span class="metrica-valor"><%= valorKpi(stats.chamados_atrasados) %></span></div></a>
-            <a href="/chamados?visao=todos&dashboard=urgentes" class="card-link"><div class="card-metrica urgentes destaque-urgente"><span class="metrica-titulo">Urgentes</span><span class="metrica-valor"><%= valorKpi(stats.chamados_urgentes) %></span></div></a>
-            <a href="/chamados?dashboard=abertos" class="card-link"><div class="card-metrica abertos"><span class="metrica-titulo">Abertos</span><span class="metrica-valor"><%= valorKpi(stats.chamados_abertos) %></span></div></a>
-            <a href="/chamados?dashboard=andamento" class="card-link"><div class="card-metrica andamento"><span class="metrica-titulo">Em andamento</span><span class="metrica-valor"><%= valorKpi(stats.chamados_andamento) %></span></div></a>
-            <a href="/chamados?visao=fechados&dashboard=concluidos" class="card-link"><div class="card-metrica concluidos"><span class="metrica-titulo">Concluídos</span><span class="metrica-valor"><%= valorKpi(stats.chamados_concluidos) %></span></div></a>
-            <a href="/chamados?visao=todos" class="card-link"><div class="card-metrica total"><span class="metrica-titulo">Total</span><span class="metrica-valor"><%= valorKpi(stats.total_chamados) %></span></div></a>
+            <a href="<%= linkChamados('atrasados') %>" class="card-link"><div class="card-metrica atrasados destaque-alerta"><span class="metrica-titulo">SLA atrasado</span><span class="metrica-valor"><%= valorKpi(stats.chamados_atrasados) %></span></div></a>
+            <a href="<%= linkChamados('urgentes', 'todos') %>" class="card-link"><div class="card-metrica urgentes destaque-urgente"><span class="metrica-titulo">Urgentes</span><span class="metrica-valor"><%= valorKpi(stats.chamados_urgentes) %></span></div></a>
+            <a href="<%= linkChamados('abertos') %>" class="card-link"><div class="card-metrica abertos"><span class="metrica-titulo">Abertos</span><span class="metrica-valor"><%= valorKpi(stats.chamados_abertos) %></span></div></a>
+            <a href="<%= linkChamados('andamento') %>" class="card-link"><div class="card-metrica andamento"><span class="metrica-titulo">Em andamento</span><span class="metrica-valor"><%= valorKpi(stats.chamados_andamento) %></span></div></a>
+            <a href="<%= linkChamados('concluidos', 'fechados') %>" class="card-link"><div class="card-metrica concluidos"><span class="metrica-titulo">Concluídos</span><span class="metrica-valor"><%= valorKpi(stats.chamados_concluidos) %></span></div></a>
+            <a href="<%= linkChamados('', 'todos') %>" class="card-link"><div class="card-metrica total"><span class="metrica-titulo">Total</span><span class="metrica-valor"><%= valorKpi(stats.total_chamados) %></span></div></a>
         </section>
 
         <section class="cards-kpi" aria-label="Indicadores de desempenho">
@@ -87,19 +91,19 @@
         <section class="secao-card">
             <div class="secao-cabecalho"><h2>Chamados <%= filtro !== 'todos' ? `— ${filtro}` : 'recentes' %></h2></div>
             <div class="tabela-container">
-                <table class="tabela-padrao">
+                <table class="tabela-padrao tabela-compacta" role="table">
                     <thead><tr><th>ID</th><th>Título</th><th>Status</th><th>Prioridade</th><th>Abertura</th><th>Vencimento SLA</th><th>Situação</th></tr></thead>
                     <tbody>
                         <% if (listaChamados.length) { listaChamados.forEach(chamado => { %>
                             <% const statusNome = String(chamado.status || '').toLowerCase(); const prioridadeNome = String(chamado.priority || '').toLowerCase(); const finalizado = ['resolvido', 'fechado', 'concluido', 'concluído'].includes(statusNome); %>
                             <tr class="<%= chamado.is_atrasado ? 'linha-atrasada' : '' %>">
-                                <td><a class="link-detalhes" href="/chamados/<%= chamado.id %>">#<%= chamado.id %></a></td>
-                                <td class="coluna-titulo"><%= chamado.title || 'Sem título' %></td>
-                                <td><span class="tag-status status-<%= statusNome.replace(/\s+/g, '-') %>"><%= chamado.status || 'Indefinido' %></span></td>
-                                <td><span class="tag-prioridade prioridade-<%= prioridadeNome.replace(/\s+/g, '-') %>"><%= chamado.priority || 'Não definida' %></span></td>
-                                <td><%= formatarDataHora(chamado.created_at) %></td>
-                                <td><%= chamado.resolution_due_at ? formatarDataHora(chamado.resolution_due_at) : 'Sem SLA' %></td>
-                                <td><span class="tag-sla <%= finalizado ? 'concluido' : (chamado.is_atrasado ? 'atrasado' : 'no-prazo') %>"><%= finalizado ? 'Finalizado' : (chamado.is_atrasado ? 'Atrasado' : 'No prazo') %></span></td>
+                                <td data-label="ID" class="tabela-valor-curto"><a class="link-detalhes" href="/chamados/<%= chamado.id %>">#<%= chamado.id %></a></td>
+                                <td class="coluna-titulo tabela-destaque" data-label="Título"><%= chamado.title || 'Sem título' %></td>
+                                <td data-label="Status"><span class="tag-status status-<%= statusNome.replace(/\s+/g, '-') %>"><%= chamado.status || 'Indefinido' %></span></td>
+                                <td data-label="Prioridade"><span class="tag-prioridade prioridade-<%= prioridadeNome.replace(/\s+/g, '-') %>"><%= chamado.priority || 'Não definida' %></span></td>
+                                <td data-label="Abertura" class="tabela-valor-curto"><%= formatarDataHora(chamado.created_at) %></td>
+                                <td data-label="Vencimento SLA" class="tabela-valor-curto"><%= chamado.resolution_due_at ? formatarDataHora(chamado.resolution_due_at) : 'Sem SLA' %></td>
+                                <td data-label="Situação"><span class="tag-sla <%= finalizado ? 'concluido' : (chamado.is_atrasado ? 'atrasado' : 'no-prazo') %>"><%= finalizado ? 'Finalizado' : (chamado.is_atrasado ? 'Atrasado' : 'No prazo') %></span></td>
                             </tr>
                         <% }); } else { %>
                             <tr><td colspan="7" class="sem-dados">Nenhum chamado encontrado para o filtro escolhido.</td></tr>

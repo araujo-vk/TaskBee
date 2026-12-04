@@ -87,6 +87,12 @@ body {
     box-shadow: 0 6px 18px rgba(232, 93, 4, 0.35);
 }
 
+main.error-container .error-card .error-link { color: var(--texto-botao); }
+main.error-container .error-card .error-link:hover {
+    background-color: var(--cor-amarelo);
+    text-decoration: underline;
+}
+
 /* --- SUPORTE AO TEMA ESCURO (DARK MODE) --- */
 /* Paletas de cor centralizadas em config/themes.js. */
 

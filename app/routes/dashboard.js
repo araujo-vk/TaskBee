@@ -1,16 +1,4 @@
-const PERIODOS_VALIDOS = {
-  '7': 7,
-  '30': 30,
-  '90': 90,
-  todos: null
-};
-
-function filtroPeriodo(periodo) {
-  const dias = PERIODOS_VALIDOS[periodo];
-  return dias
-    ? { clausula: ' AND t.created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)', parametros: [dias] }
-    : { clausula: '', parametros: [] };
-}
+const { normalizarPeriodo, filtroPeriodo } = require('../../config/ticketPeriod');
 
 module.exports = function (app) {
   app.get('/dashboard', async function (request, response) {
@@ -23,9 +11,7 @@ module.exports = function (app) {
       const filtro = ['todos', 'abertos', 'andamento', 'concluidos', 'urgentes', 'atrasados'].includes(request.query.filtro)
         ? request.query.filtro
         : 'todos';
-      const periodo = Object.prototype.hasOwnProperty.call(PERIODOS_VALIDOS, request.query.periodo)
-        ? request.query.periodo
-        : '30';
+      const periodo = normalizarPeriodo(request.query.periodo, '30');
       const periodoSql = filtroPeriodo(periodo);
       const baseParametros = [tenantId, ...periodoSql.parametros];
       const joins = `

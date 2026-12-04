@@ -1,0 +1,484 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"PastaCSV\",\"Chamados\",\"SLA\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "pt-BR",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "PastaCSV",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ],
+        "expression": "\"\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=false]",
+        "kind": "m",
+        "lineageTag": "4e46439a-557c-4e7d-80c0-a5156b0b98d1"
+      }
+    ],
+    "relationships": [
+      {
+        "name": "c3269b54-3719-49e5-8723-0564fac1196b",
+        "fromColumn": "Chamado",
+        "fromTable": "SLA",
+        "toColumn": "ID",
+        "toTable": "Chamados"
+      }
+    ],
+    "sourceQueryCulture": "pt-BR",
+    "tables": [
+      {
+        "name": "Chamados",
+        "columns": [
+          {
+            "name": "ID",
+            "dataType": "int64",
+            "lineageTag": "aa8749db-cb4f-49fd-88a0-a2cc011b51b8",
+            "sourceColumn": "ID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Categoria",
+            "dataType": "string",
+            "lineageTag": "1f884eb1-fe11-4539-9bec-09808b070ba1",
+            "sourceColumn": "Categoria",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Prioridade",
+            "dataType": "string",
+            "lineageTag": "6af2b3e7-e0f0-463f-8d85-93a2d499c0b2",
+            "sourceColumn": "Prioridade",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "lineageTag": "e6fcea96-64e5-4d6d-acf9-511c74530132",
+            "sourceColumn": "Status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Aberto em",
+            "dataType": "dateTime",
+            "formatString": "dd/MM/yy HH:mm",
+            "lineageTag": "287f77e4-f17b-44e0-b90f-6d22a13da2b6",
+            "sourceColumn": "Aberto em",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Mês",
+            "dataType": "string",
+            "lineageTag": "c527ae76-ed7d-41fb-b9e0-6408fb39c53c",
+            "sortByColumn": "AnoMes",
+            "sourceColumn": "Mês",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "AnoMes",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "efcfc74d-7ad3-42f9-a0e0-4c986d24a39e",
+            "sourceColumn": "AnoMes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Origem",
+            "dataType": "string",
+            "lineageTag": "183f86ff-4cb9-4c79-8e05-fa7c127f33fc",
+            "sourceColumn": "Origem",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "f99d3918-eef2-4e75-aa55-106198c6ce4c",
+        "measures": [
+          {
+            "name": "Chamados registrados",
+            "expression": "COALESCE(COUNTROWS(Chamados), 0)",
+            "formatString": "0",
+            "lineageTag": "46a4117d-cadc-440a-a3ce-c91cf6be913d"
+          },
+          {
+            "name": "Em aberto",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Chamados), KEEPFILTERS(NOT (Chamados[Status] IN {\"Resolvido\",\"Fechado\",\"Concluído\",\"Concluido\"}))), 0)",
+            "formatString": "0",
+            "lineageTag": "b138563e-6232-41f6-8385-e44127805541"
+          },
+          {
+            "name": "Concluídos",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Chamados), KEEPFILTERS(Chamados[Status] IN {\"Resolvido\",\"Fechado\",\"Concluído\",\"Concluido\"})), 0)",
+            "formatString": "0",
+            "lineageTag": "8de933ab-5b08-4a36-8fc5-1ab5d44e8882"
+          },
+          {
+            "name": "Críticos em aberto",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Chamados), KEEPFILTERS(NOT (Chamados[Status] IN {\"Resolvido\",\"Fechado\",\"Concluído\",\"Concluido\"})), KEEPFILTERS(Chamados[Prioridade] IN {\"Crítica\",\"Critica\"})), 0)",
+            "formatString": "0",
+            "lineageTag": "189188b9-1983-47a5-b413-0dd93e69472a"
+          },
+          {
+            "name": "Dados do painel",
+            "expression": "SELECTEDVALUE(Chamados[Origem], \"TASKBEE\")",
+            "lineageTag": "6f14ecfa-bb6a-4c1f-8452-969fe2b11371"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Chamados",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Demonstracao = Text.Trim(PastaCSV) = \"\",",
+                "    Campos = {\"ID\", \"Categoria\", \"Prioridade\", \"Status\", \"Aberto em\"},",
+                "    Exemplo = #table(Campos, {",
+                "        {1001, \"Software\", \"Crítica\", \"Fechado\", \"2026-07-01T12:00:00.000Z\"},",
+                "        {1002, \"Redes e Conectividade\", \"Média\", \"Resolvido\", \"2026-07-02T13:00:00.000Z\"},",
+                "        {1003, \"Acesso e Identidade\", \"Média\", \"Fechado\", \"2026-07-03T14:00:00.000Z\"},",
+                "        {1004, \"E-mail e Colaboração\", \"Crítica\", \"Em Andamento\", \"2026-07-04T15:00:00.000Z\"},",
+                "        {1005, \"Software\", \"Crítica\", \"Resolvido\", \"2026-07-05T16:00:00.000Z\"},",
+                "        {1006, \"Redes e Conectividade\", \"Média\", \"Aberto\", \"2026-07-06T17:00:00.000Z\"},",
+                "        {1007, \"Acesso e Identidade\", \"Média\", \"Fechado\", \"2026-07-07T18:00:00.000Z\"},",
+                "        {1008, \"Impressoras e Periféricos\", \"Crítica\", \"Em Andamento\", \"2026-07-08T19:00:00.000Z\"},",
+                "        {1009, \"Redes e Conectividade\", \"Crítica\", \"Resolvido\", \"2026-07-09T12:00:00.000Z\"},",
+                "        {1010, \"Hardware\", \"Média\", \"Aberto\", \"2026-07-10T13:00:00.000Z\"},",
+                "        {1011, \"E-mail e Colaboração\", \"Alta\", \"Fechado\", \"2026-08-01T14:00:00.000Z\"},",
+                "        {1012, \"Impressoras e Periféricos\", \"Baixa\", \"Em Andamento\", \"2026-08-02T15:00:00.000Z\"},",
+                "        {1013, \"Redes e Conectividade\", \"Baixa\", \"Resolvido\", \"2026-08-03T16:00:00.000Z\"},",
+                "        {1014, \"Hardware\", \"Alta\", \"Aberto\", \"2026-08-04T17:00:00.000Z\"},",
+                "        {1015, \"Impressoras e Periféricos\", \"Alta\", \"Fechado\", \"2026-08-05T18:00:00.000Z\"},",
+                "        {1016, \"Software\", \"Baixa\", \"Em Andamento\", \"2026-08-06T19:00:00.000Z\"},",
+                "        {1017, \"Hardware\", \"Baixa\", \"Resolvido\", \"2026-08-07T12:00:00.000Z\"},",
+                "        {1018, \"Acesso e Identidade\", \"Alta\", \"Aberto\", \"2026-08-08T13:00:00.000Z\"},",
+                "        {1019, \"Impressoras e Periféricos\", \"Alta\", \"Fechado\", \"2026-08-09T14:00:00.000Z\"},",
+                "        {1020, \"Software\", \"Baixa\", \"Resolvido\", \"2026-08-10T15:00:00.000Z\"},",
+                "        {1021, \"Hardware\", \"Baixa\", \"Fechado\", \"2026-08-11T16:00:00.000Z\"},",
+                "        {1022, \"E-mail e Colaboração\", \"Alta\", \"Em Andamento\", \"2026-08-12T17:00:00.000Z\"},",
+                "        {1023, \"Software\", \"Alta\", \"Resolvido\", \"2026-08-13T18:00:00.000Z\"},",
+                "        {1024, \"Redes e Conectividade\", \"Baixa\", \"Em Andamento\", \"2026-09-01T19:00:00.000Z\"},",
+                "        {1025, \"Acesso e Identidade\", \"Baixa\", \"Resolvido\", \"2026-09-02T12:00:00.000Z\"},",
+                "        {1026, \"E-mail e Colaboração\", \"Alta\", \"Aberto\", \"2026-09-03T13:00:00.000Z\"},",
+                "        {1027, \"Software\", \"Alta\", \"Fechado\", \"2026-09-04T14:00:00.000Z\"},",
+                "        {1028, \"Redes e Conectividade\", \"Baixa\", \"Resolvido\", \"2026-09-05T15:00:00.000Z\"},",
+                "        {1029, \"E-mail e Colaboração\", \"Baixa\", \"Fechado\", \"2026-09-06T16:00:00.000Z\"},",
+                "        {1030, \"Impressoras e Periféricos\", \"Alta\", \"Em Andamento\", \"2026-09-07T17:00:00.000Z\"},",
+                "        {1031, \"Redes e Conectividade\", \"Alta\", \"Resolvido\", \"2026-09-08T18:00:00.000Z\"},",
+                "        {1032, \"Hardware\", \"Baixa\", \"Aberto\", \"2026-09-09T19:00:00.000Z\"},",
+                "        {1033, \"E-mail e Colaboração\", \"Baixa\", \"Resolvido\", \"2026-10-01T12:00:00.000Z\"},",
+                "        {1034, \"Impressoras e Periféricos\", \"Alta\", \"Aberto\", \"2026-10-02T13:00:00.000Z\"},",
+                "        {1035, \"Redes e Conectividade\", \"Alta\", \"Fechado\", \"2026-10-03T14:00:00.000Z\"},",
+                "        {1036, \"Acesso e Identidade\", \"Baixa\", \"Resolvido\", \"2026-10-04T15:00:00.000Z\"},",
+                "        {1037, \"Impressoras e Periféricos\", \"Baixa\", \"Fechado\", \"2026-10-05T16:00:00.000Z\"},",
+                "        {1038, \"Software\", \"Alta\", \"Em Andamento\", \"2026-10-06T17:00:00.000Z\"},",
+                "        {1039, \"Hardware\", \"Alta\", \"Resolvido\", \"2026-10-07T18:00:00.000Z\"},",
+                "        {1040, \"Acesso e Identidade\", \"Baixa\", \"Aberto\", \"2026-10-08T19:00:00.000Z\"},",
+                "        {1041, \"Impressoras e Periféricos\", \"Baixa\", \"Fechado\", \"2026-10-09T12:00:00.000Z\"},",
+                "        {1042, \"Software\", \"Alta\", \"Em Andamento\", \"2026-10-10T13:00:00.000Z\"},",
+                "        {1043, \"Acesso e Identidade\", \"Alta\", \"Resolvido\", \"2026-10-11T14:00:00.000Z\"},",
+                "        {1044, \"E-mail e Colaboração\", \"Baixa\", \"Aberto\", \"2026-10-12T15:00:00.000Z\"},",
+                "        {1045, \"Software\", \"Baixa\", \"Fechado\", \"2026-10-13T16:00:00.000Z\"},",
+                "        {1046, \"Redes e Conectividade\", \"Alta\", \"Resolvido\", \"2026-10-14T17:00:00.000Z\"},",
+                "        {1047, \"Acesso e Identidade\", \"Alta\", \"Fechado\", \"2026-10-15T18:00:00.000Z\"},",
+                "        {1048, \"E-mail e Colaboração\", \"Baixa\", \"Em Andamento\", \"2026-10-16T19:00:00.000Z\"},",
+                "        {1049, \"Software\", \"Baixa\", \"Resolvido\", \"2026-10-17T12:00:00.000Z\"},",
+                "        {1050, \"Hardware\", \"Alta\", \"Aberto\", \"2026-10-18T13:00:00.000Z\"},",
+                "        {1051, \"E-mail e Colaboração\", \"Crítica\", \"Resolvido\", \"2026-11-01T14:00:00.000Z\"},",
+                "        {1052, \"Impressoras e Periféricos\", \"Média\", \"Aberto\", \"2026-11-02T15:00:00.000Z\"},",
+                "        {1053, \"Redes e Conectividade\", \"Média\", \"Fechado\", \"2026-11-03T16:00:00.000Z\"},",
+                "        {1054, \"Hardware\", \"Crítica\", \"Resolvido\", \"2026-11-04T17:00:00.000Z\"},",
+                "        {1055, \"E-mail e Colaboração\", \"Crítica\", \"Fechado\", \"2026-11-05T18:00:00.000Z\"},",
+                "        {1056, \"Impressoras e Periféricos\", \"Média\", \"Em Andamento\", \"2026-11-06T19:00:00.000Z\"},",
+                "        {1057, \"Hardware\", \"Média\", \"Resolvido\", \"2026-11-07T12:00:00.000Z\"},",
+                "        {1058, \"Acesso e Identidade\", \"Crítica\", \"Aberto\", \"2026-11-08T13:00:00.000Z\"},",
+                "        {1059, \"Impressoras e Periféricos\", \"Crítica\", \"Fechado\", \"2026-11-09T14:00:00.000Z\"},",
+                "        {1060, \"Software\", \"Média\", \"Em Andamento\", \"2026-11-10T15:00:00.000Z\"},",
+                "        {1061, \"Hardware\", \"Média\", \"Resolvido\", \"2026-11-11T16:00:00.000Z\"},",
+                "        {1062, \"Acesso e Identidade\", \"Crítica\", \"Aberto\", \"2026-11-12T17:00:00.000Z\"},",
+                "        {1063, \"Impressoras e Periféricos\", \"Crítica\", \"Fechado\", \"2026-11-13T18:00:00.000Z\"},",
+                "        {1064, \"Redes e Conectividade\", \"Média\", \"Resolvido\", \"2026-11-14T19:00:00.000Z\"},",
+                "        {1065, \"Acesso e Identidade\", \"Média\", \"Fechado\", \"2026-11-15T12:00:00.000Z\"},",
+                "        {1066, \"E-mail e Colaboração\", \"Média\", \"Aberto\", \"2026-12-01T13:00:00.000Z\"},",
+                "        {1067, \"Software\", \"Média\", \"Fechado\", \"2026-12-02T14:00:00.000Z\"},",
+                "        {1068, \"Redes e Conectividade\", \"Crítica\", \"Em Andamento\", \"2026-12-03T15:00:00.000Z\"},",
+                "        {1069, \"Acesso e Identidade\", \"Crítica\", \"Resolvido\", \"2026-12-04T16:00:00.000Z\"},",
+                "        {1070, \"E-mail e Colaboração\", \"Média\", \"Aberto\", \"2026-12-05T17:00:00.000Z\"},",
+                "        {1071, \"Redes e Conectividade\", \"Média\", \"Fechado\", \"2026-12-06T18:00:00.000Z\"},",
+                "        {1072, \"Hardware\", \"Crítica\", \"Resolvido\", \"2026-12-07T19:00:00.000Z\"},",
+                "        {1073, \"E-mail e Colaboração\", \"Crítica\", \"Fechado\", \"2026-12-08T12:00:00.000Z\"},",
+                "        {1074, \"Impressoras e Periféricos\", \"Média\", \"Em Andamento\", \"2026-12-09T13:00:00.000Z\"},",
+                "        {1075, \"Redes e Conectividade\", \"Média\", \"Resolvido\", \"2026-12-10T14:00:00.000Z\"},",
+                "        {1076, \"Hardware\", \"Crítica\", \"Aberto\", \"2026-12-11T15:00:00.000Z\"},",
+                "        {1077, \"E-mail e Colaboração\", \"Crítica\", \"Fechado\", \"2026-12-12T16:00:00.000Z\"},",
+                "        {1078, \"Software\", \"Média\", \"Em Andamento\", \"2026-12-13T17:00:00.000Z\"},",
+                "        {1079, \"Hardware\", \"Média\", \"Resolvido\", \"2026-12-14T18:00:00.000Z\"},",
+                "        {1080, \"Acesso e Identidade\", \"Crítica\", \"Aberto\", \"2026-12-15T19:00:00.000Z\"},",
+                "        {1081, \"Impressoras e Periféricos\", \"Crítica\", \"Fechado\", \"2026-12-16T12:00:00.000Z\"},",
+                "        {1082, \"Software\", \"Média\", \"Resolvido\", \"2026-12-17T13:00:00.000Z\"},",
+                "        {1083, \"Hardware\", \"Média\", \"Fechado\", \"2026-12-18T14:00:00.000Z\"},",
+                "        {1084, \"Acesso e Identidade\", \"Crítica\", \"Em Andamento\", \"2026-12-19T15:00:00.000Z\"},",
+                "        {1085, \"Software\", \"Crítica\", \"Resolvido\", \"2026-12-20T16:00:00.000Z\"},",
+                "        {1086, \"Redes e Conectividade\", \"Média\", \"Aberto\", \"2026-12-21T17:00:00.000Z\"},",
+                "        {1087, \"Acesso e Identidade\", \"Média\", \"Fechado\", \"2026-12-22T18:00:00.000Z\"}",
+                "    }),",
+                "    Origem = if Demonstracao then Exemplo else",
+                "        let",
+                "            Pasta = Text.TrimEnd(Text.Trim(PastaCSV), {\"\\\", \"/\"}),",
+                "            Arquivo = File.Contents(Pasta & \"\\taskbee-chamados.csv\"),",
+                "            CSV = Csv.Document(Arquivo, [Delimiter=\";\", Encoding=65001, QuoteStyle=QuoteStyle.Csv])",
+                "        in Table.PromoteHeaders(CSV, [PromoteAllScalars=true]),",
+                "    Selecionados = Table.SelectColumns(Origem, Campos),",
+                "    EmBrasilia = (valor as any) as nullable datetime =>",
+                "        if valor = null or valor = \"\" then null else",
+                "        DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(DateTimeZone.FromText(Text.From(valor)), -3)),",
+                "    Datas = Table.TransformColumns(Selecionados, {{\"Aberto em\", EmBrasilia, type nullable datetime}}),",
+                "    Tipos = Table.TransformColumnTypes(Datas, {{\"ID\", Int64.Type}, {\"Categoria\", type text}, {\"Prioridade\", type text}, {\"Status\", type text}}, \"pt-BR\"),",
+                "    Mes = Table.AddColumn(Tipos, \"Mês\", each if [Aberto em] = null then null else Date.ToText(Date.From([Aberto em]), [Format=\"MMM/yy\", Culture=\"pt-BR\"]), type text),",
+                "    Ordem = Table.AddColumn(Mes, \"AnoMes\", each if [Aberto em] = null then null else Date.Year(Date.From([Aberto em]))*100 + Date.Month(Date.From([Aberto em])), Int64.Type),",
+                "    OrigemVisivel = Table.AddColumn(Ordem, \"Origem\", each if Demonstracao then \"DADOS DEMONSTRATIVOS\" else \"EXPORTAÇÕES DO TASKBEE\", type text)",
+                "in OrigemVisivel"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "SLA",
+        "columns": [
+          {
+            "name": "Chamado",
+            "dataType": "int64",
+            "lineageTag": "963561b7-5fef-4270-ad4b-fdd47cbc9237",
+            "sourceColumn": "Chamado",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Prioridade",
+            "dataType": "string",
+            "lineageTag": "a69f43a5-5d35-4009-b8bb-34a199956e93",
+            "sourceColumn": "Prioridade",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "lineageTag": "f0d1b04a-138b-44d9-9c43-e56602015faf",
+            "sourceColumn": "Status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Resposta até",
+            "dataType": "dateTime",
+            "formatString": "dd/MM/yy HH:mm",
+            "lineageTag": "77954a6c-8080-40ec-8d01-4a251536fe31",
+            "sourceColumn": "Resposta até",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Resolução até",
+            "dataType": "dateTime",
+            "formatString": "dd/MM/yy HH:mm",
+            "lineageTag": "de4b3fd4-1ea4-4f0c-81a5-6525c713682a",
+            "sourceColumn": "Resolução até",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Respondido em",
+            "dataType": "dateTime",
+            "formatString": "dd/MM/yy HH:mm",
+            "lineageTag": "ea8d133f-1053-4330-b069-7d9a05698e0d",
+            "sourceColumn": "Respondido em",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Resolvido em",
+            "dataType": "dateTime",
+            "formatString": "dd/MM/yy HH:mm",
+            "lineageTag": "88f0f18c-6a71-43c9-a909-6b7c18b46fad",
+            "sourceColumn": "Resolvido em",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Resposta atrasada",
+            "dataType": "string",
+            "lineageTag": "6ae8b95c-154b-4e59-8991-75c374f36b0a",
+            "sourceColumn": "Resposta atrasada",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Resolução atrasada",
+            "dataType": "string",
+            "lineageTag": "b59715ce-d1df-4670-9bab-b2df52e0f969",
+            "sourceColumn": "Resolução atrasada",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "152a672f-7d62-4739-af6d-caa52a6fc04c",
+        "measures": [
+          {
+            "name": "Chamados com SLA",
+            "expression": "COALESCE(COUNTROWS(SLA), 0)",
+            "formatString": "0",
+            "lineageTag": "40976bb0-2dcc-48a9-949a-fd235a34adac"
+          },
+          {
+            "name": "Respostas em atraso",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(SLA), KEEPFILTERS(SLA[Resposta atrasada] = \"Sim\")), 0)",
+            "formatString": "0",
+            "lineageTag": "d34d205e-cae9-4592-96cb-40d2f97ce49e"
+          },
+          {
+            "name": "Resoluções em atraso",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(SLA), KEEPFILTERS(SLA[Resolução atrasada] = \"Sim\")), 0)",
+            "formatString": "0",
+            "lineageTag": "fe59fbae-96a3-43ae-a755-142abb5d69ef"
+          },
+          {
+            "name": "Concluídos no prazo",
+            "expression": [
+              "VAR Avaliados = FILTER(SLA, NOT(ISBLANK(SLA[Resolvido em])) && NOT(ISBLANK(SLA[Resolução até])))",
+              "RETURN DIVIDE(COUNTROWS(FILTER(Avaliados, SLA[Resolvido em] <= SLA[Resolução até])) + 0, COUNTROWS(Avaliados))"
+            ],
+            "formatString": "0.0%",
+            "lineageTag": "ae096413-ab9b-4bb1-99ac-008c811d5ff9"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "SLA",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Demonstracao = Text.Trim(PastaCSV) = \"\",",
+                "    Campos = {\"Chamado\", \"Prioridade\", \"Status\", \"Resposta até\", \"Resolução até\", \"Respondido em\", \"Resolvido em\", \"Resposta atrasada\", \"Resolução atrasada\"},",
+                "    Exemplo = #table(Campos, {",
+                "        {1001, \"Crítica\", \"Fechado\", \"2026-07-01T14:00:00.000Z\", \"2026-07-02T00:00:00.000Z\", \"2026-07-01T13:00:00.000Z\", \"2026-07-01T18:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1002, \"Média\", \"Resolvido\", \"2026-07-02T19:00:00.000Z\", \"2026-07-04T01:00:00.000Z\", \"2026-07-02T21:00:00.000Z\", \"2026-07-03T08:00:00.000Z\", \"Sim\", \"Não\"},",
+                "        {1003, \"Média\", \"Fechado\", \"2026-07-03T20:00:00.000Z\", \"2026-07-05T02:00:00.000Z\", \"2026-07-03T18:00:00.000Z\", \"2026-07-04T22:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1004, \"Crítica\", \"Em Andamento\", \"2026-07-04T17:00:00.000Z\", \"2026-07-05T03:00:00.000Z\", \"2026-07-05T02:00:00.000Z\", null, \"Sim\", \"Sim\"},",
+                "        {1005, \"Crítica\", \"Resolvido\", \"2026-07-05T18:00:00.000Z\", \"2026-07-06T04:00:00.000Z\", \"2026-07-05T23:00:00.000Z\", \"2026-07-08T02:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1006, \"Média\", \"Aberto\", \"2026-07-06T23:00:00.000Z\", \"2026-07-08T05:00:00.000Z\", \"2026-07-06T20:00:00.000Z\", null, \"Não\", \"Sim\"},",
+                "        {1007, \"Média\", \"Fechado\", \"2026-07-08T00:00:00.000Z\", \"2026-07-09T06:00:00.000Z\", \"2026-07-08T04:00:00.000Z\", \"2026-07-09T01:00:00.000Z\", \"Sim\", \"Não\"},",
+                "        {1008, \"Crítica\", \"Em Andamento\", \"2026-07-08T21:00:00.000Z\", \"2026-07-09T07:00:00.000Z\", \"2026-07-09T01:00:00.000Z\", null, \"Sim\", \"Sim\"},",
+                "        {1009, \"Crítica\", \"Resolvido\", \"2026-07-09T14:00:00.000Z\", \"2026-07-10T00:00:00.000Z\", \"2026-07-09T14:00:00.000Z\", \"2026-07-11T21:00:00.000Z\", \"Não\", \"Sim\"},",
+                "        {1010, \"Média\", \"Aberto\", \"2026-07-10T19:00:00.000Z\", \"2026-07-12T01:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1011, \"Alta\", \"Fechado\", \"2026-08-01T18:00:00.000Z\", \"2026-08-02T14:00:00.000Z\", \"2026-08-01T19:00:00.000Z\", \"2026-08-02T20:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1012, \"Baixa\", \"Em Andamento\", \"2026-08-02T23:00:00.000Z\", \"2026-08-04T15:00:00.000Z\", \"2026-08-02T16:00:00.000Z\", null, \"Não\", \"Sim\"},",
+                "        {1013, \"Baixa\", \"Resolvido\", \"2026-08-04T00:00:00.000Z\", \"2026-08-05T16:00:00.000Z\", \"2026-08-04T00:00:00.000Z\", \"2026-08-06T00:00:00.000Z\", \"Não\", \"Sim\"},",
+                "        {1014, \"Alta\", \"Aberto\", \"2026-08-04T21:00:00.000Z\", \"2026-08-05T17:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1015, \"Alta\", \"Fechado\", \"2026-08-05T22:00:00.000Z\", \"2026-08-06T18:00:00.000Z\", \"2026-08-06T05:00:00.000Z\", \"2026-08-06T23:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1016, \"Baixa\", \"Em Andamento\", \"2026-08-07T03:00:00.000Z\", \"2026-08-08T19:00:00.000Z\", \"2026-08-07T02:00:00.000Z\", null, \"Não\", \"Sim\"},",
+                "        {1017, \"Baixa\", \"Resolvido\", \"2026-08-07T20:00:00.000Z\", \"2026-08-09T12:00:00.000Z\", \"2026-08-07T15:00:00.000Z\", \"2026-08-09T19:00:00.000Z\", \"Não\", \"Sim\"},",
+                "        {1018, \"Alta\", \"Aberto\", \"2026-08-08T17:00:00.000Z\", \"2026-08-09T13:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1019, \"Alta\", \"Fechado\", \"2026-08-09T18:00:00.000Z\", \"2026-08-10T14:00:00.000Z\", \"2026-08-09T20:00:00.000Z\", \"2026-08-10T18:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1020, \"Baixa\", \"Resolvido\", \"2026-08-10T23:00:00.000Z\", \"2026-08-12T15:00:00.000Z\", \"2026-08-10T17:00:00.000Z\", \"2026-08-12T08:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1021, \"Baixa\", \"Fechado\", \"2026-08-12T00:00:00.000Z\", \"2026-08-13T16:00:00.000Z\", \"2026-08-12T01:00:00.000Z\", \"2026-08-13T22:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1022, \"Alta\", \"Em Andamento\", \"2026-08-12T21:00:00.000Z\", \"2026-08-13T17:00:00.000Z\", \"2026-08-12T22:00:00.000Z\", null, \"Sim\", \"Sim\"},",
+                "        {1023, \"Alta\", \"Resolvido\", \"2026-08-13T22:00:00.000Z\", \"2026-08-14T18:00:00.000Z\", \"2026-08-13T19:00:00.000Z\", \"2026-08-14T21:00:00.000Z\", \"Não\", \"Sim\"},",
+                "        {1024, \"Baixa\", \"Em Andamento\", \"2026-09-02T03:00:00.000Z\", \"2026-09-03T19:00:00.000Z\", \"2026-09-02T03:00:00.000Z\", null, \"Não\", \"Sim\"},",
+                "        {1025, \"Baixa\", \"Resolvido\", \"2026-09-02T20:00:00.000Z\", \"2026-09-04T12:00:00.000Z\", \"2026-09-02T16:00:00.000Z\", \"2026-09-04T17:00:00.000Z\", \"Não\", \"Sim\"},",
+                "        {1026, \"Alta\", \"Aberto\", \"2026-09-03T17:00:00.000Z\", \"2026-09-04T13:00:00.000Z\", \"2026-09-04T00:00:00.000Z\", null, \"Sim\", \"Sim\"},",
+                "        {1027, \"Alta\", \"Fechado\", \"2026-09-04T18:00:00.000Z\", \"2026-09-05T14:00:00.000Z\", \"2026-09-04T21:00:00.000Z\", \"2026-09-05T16:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1028, \"Baixa\", \"Resolvido\", \"2026-09-05T23:00:00.000Z\", \"2026-09-07T15:00:00.000Z\", \"2026-09-05T18:00:00.000Z\", \"2026-09-07T06:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1029, \"Baixa\", \"Fechado\", \"2026-09-07T00:00:00.000Z\", \"2026-09-08T16:00:00.000Z\", \"2026-09-07T02:00:00.000Z\", \"2026-09-08T20:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1030, \"Alta\", \"Em Andamento\", \"2026-09-07T21:00:00.000Z\", \"2026-09-08T17:00:00.000Z\", \"2026-09-07T23:00:00.000Z\", null, \"Sim\", \"Sim\"},",
+                "        {1031, \"Alta\", \"Resolvido\", \"2026-09-08T22:00:00.000Z\", \"2026-09-09T18:00:00.000Z\", \"2026-09-08T20:00:00.000Z\", \"2026-09-09T19:00:00.000Z\", \"Não\", \"Sim\"},",
+                "        {1032, \"Baixa\", \"Aberto\", \"2026-09-10T03:00:00.000Z\", \"2026-09-11T19:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1033, \"Baixa\", \"Resolvido\", \"2026-10-01T20:00:00.000Z\", \"2026-10-03T12:00:00.000Z\", \"2026-10-01T17:00:00.000Z\", \"2026-10-03T15:00:00.000Z\", \"Não\", \"Sim\"},",
+                "        {1034, \"Alta\", \"Aberto\", \"2026-10-02T17:00:00.000Z\", \"2026-10-03T13:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1035, \"Alta\", \"Fechado\", \"2026-10-03T18:00:00.000Z\", \"2026-10-04T14:00:00.000Z\", \"2026-10-03T22:00:00.000Z\", \"2026-10-04T14:00:00.000Z\", \"Sim\", \"Não\"},",
+                "        {1036, \"Baixa\", \"Resolvido\", \"2026-10-04T23:00:00.000Z\", \"2026-10-06T15:00:00.000Z\", \"2026-10-04T19:00:00.000Z\", \"2026-10-06T04:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1037, \"Baixa\", \"Fechado\", \"2026-10-06T00:00:00.000Z\", \"2026-10-07T16:00:00.000Z\", \"2026-10-06T03:00:00.000Z\", \"2026-10-07T18:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1038, \"Alta\", \"Em Andamento\", \"2026-10-06T21:00:00.000Z\", \"2026-10-07T17:00:00.000Z\", \"2026-10-07T00:00:00.000Z\", null, \"Sim\", \"Sim\"},",
+                "        {1039, \"Alta\", \"Resolvido\", \"2026-10-07T22:00:00.000Z\", \"2026-10-08T18:00:00.000Z\", \"2026-10-07T21:00:00.000Z\", \"2026-10-08T17:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1040, \"Baixa\", \"Aberto\", \"2026-10-09T03:00:00.000Z\", \"2026-10-10T19:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1041, \"Baixa\", \"Fechado\", \"2026-10-09T20:00:00.000Z\", \"2026-10-11T12:00:00.000Z\", \"2026-10-09T18:00:00.000Z\", \"2026-10-11T13:00:00.000Z\", \"Não\", \"Sim\"},",
+                "        {1042, \"Alta\", \"Em Andamento\", \"2026-10-10T17:00:00.000Z\", \"2026-10-11T13:00:00.000Z\", \"2026-10-10T15:00:00.000Z\", null, \"Não\", \"Sim\"},",
+                "        {1043, \"Alta\", \"Resolvido\", \"2026-10-11T18:00:00.000Z\", \"2026-10-12T14:00:00.000Z\", \"2026-10-11T23:00:00.000Z\", \"2026-10-12T12:00:00.000Z\", \"Sim\", \"Não\"},",
+                "        {1044, \"Baixa\", \"Aberto\", \"2026-10-12T23:00:00.000Z\", \"2026-10-14T15:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1045, \"Baixa\", \"Fechado\", \"2026-10-14T00:00:00.000Z\", \"2026-10-15T16:00:00.000Z\", \"2026-10-13T17:00:00.000Z\", \"2026-10-15T16:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1046, \"Alta\", \"Resolvido\", \"2026-10-14T21:00:00.000Z\", \"2026-10-15T17:00:00.000Z\", \"2026-10-15T01:00:00.000Z\", \"2026-10-15T01:00:00.000Z\", \"Sim\", \"Não\"},",
+                "        {1047, \"Alta\", \"Fechado\", \"2026-10-15T22:00:00.000Z\", \"2026-10-16T18:00:00.000Z\", \"2026-10-15T22:00:00.000Z\", \"2026-10-16T15:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1048, \"Baixa\", \"Em Andamento\", \"2026-10-17T03:00:00.000Z\", \"2026-10-18T19:00:00.000Z\", \"2026-10-17T06:00:00.000Z\", null, \"Sim\", \"Sim\"},",
+                "        {1049, \"Baixa\", \"Resolvido\", \"2026-10-17T20:00:00.000Z\", \"2026-10-19T12:00:00.000Z\", \"2026-10-17T19:00:00.000Z\", \"2026-10-19T11:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1050, \"Alta\", \"Aberto\", \"2026-10-18T17:00:00.000Z\", \"2026-10-19T13:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1051, \"Crítica\", \"Resolvido\", \"2026-11-01T16:00:00.000Z\", \"2026-11-02T02:00:00.000Z\", \"2026-11-02T00:00:00.000Z\", \"2026-11-02T10:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1052, \"Média\", \"Aberto\", \"2026-11-02T21:00:00.000Z\", \"2026-11-04T03:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1053, \"Média\", \"Fechado\", \"2026-11-03T22:00:00.000Z\", \"2026-11-05T04:00:00.000Z\", \"2026-11-03T18:00:00.000Z\", \"2026-11-05T14:00:00.000Z\", \"Não\", \"Sim\"},",
+                "        {1054, \"Crítica\", \"Resolvido\", \"2026-11-04T19:00:00.000Z\", \"2026-11-05T05:00:00.000Z\", \"2026-11-05T02:00:00.000Z\", \"2026-11-04T23:00:00.000Z\", \"Sim\", \"Não\"},",
+                "        {1055, \"Crítica\", \"Fechado\", \"2026-11-05T20:00:00.000Z\", \"2026-11-06T06:00:00.000Z\", \"2026-11-05T23:00:00.000Z\", \"2026-11-06T13:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1056, \"Média\", \"Em Andamento\", \"2026-11-07T01:00:00.000Z\", \"2026-11-08T07:00:00.000Z\", \"2026-11-06T20:00:00.000Z\", null, \"Não\", \"Sim\"},",
+                "        {1057, \"Média\", \"Resolvido\", \"2026-11-07T18:00:00.000Z\", \"2026-11-09T00:00:00.000Z\", \"2026-11-07T20:00:00.000Z\", \"2026-11-09T09:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1058, \"Crítica\", \"Aberto\", \"2026-11-08T15:00:00.000Z\", \"2026-11-09T01:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1059, \"Crítica\", \"Fechado\", \"2026-11-09T16:00:00.000Z\", \"2026-11-10T02:00:00.000Z\", \"2026-11-10T01:00:00.000Z\", \"2026-11-10T08:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1060, \"Média\", \"Em Andamento\", \"2026-11-10T21:00:00.000Z\", \"2026-11-12T03:00:00.000Z\", \"2026-11-10T22:00:00.000Z\", null, \"Sim\", \"Sim\"},",
+                "        {1061, \"Média\", \"Resolvido\", \"2026-11-11T22:00:00.000Z\", \"2026-11-13T04:00:00.000Z\", \"2026-11-11T19:00:00.000Z\", \"2026-11-13T12:00:00.000Z\", \"Não\", \"Sim\"},",
+                "        {1062, \"Crítica\", \"Aberto\", \"2026-11-12T19:00:00.000Z\", \"2026-11-13T05:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1063, \"Crítica\", \"Fechado\", \"2026-11-13T20:00:00.000Z\", \"2026-11-14T06:00:00.000Z\", \"2026-11-14T00:00:00.000Z\", \"2026-11-14T11:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1064, \"Média\", \"Resolvido\", \"2026-11-15T01:00:00.000Z\", \"2026-11-16T07:00:00.000Z\", \"2026-11-14T21:00:00.000Z\", \"2026-11-16T01:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1065, \"Média\", \"Fechado\", \"2026-11-15T18:00:00.000Z\", \"2026-11-17T00:00:00.000Z\", \"2026-11-15T21:00:00.000Z\", \"2026-11-17T07:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1066, \"Média\", \"Aberto\", \"2026-12-01T19:00:00.000Z\", \"2026-12-03T01:00:00.000Z\", \"2026-12-01T18:00:00.000Z\", null, \"Não\", \"Sim\"},",
+                "        {1067, \"Média\", \"Fechado\", \"2026-12-02T20:00:00.000Z\", \"2026-12-04T02:00:00.000Z\", \"2026-12-02T15:00:00.000Z\", \"2026-12-03T06:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1068, \"Crítica\", \"Em Andamento\", \"2026-12-03T17:00:00.000Z\", \"2026-12-04T03:00:00.000Z\", \"2026-12-03T23:00:00.000Z\", null, \"Sim\", \"Sim\"},",
+                "        {1069, \"Crítica\", \"Resolvido\", \"2026-12-04T18:00:00.000Z\", \"2026-12-05T04:00:00.000Z\", \"2026-12-04T20:00:00.000Z\", \"2026-12-06T10:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1070, \"Média\", \"Aberto\", \"2026-12-05T23:00:00.000Z\", \"2026-12-07T05:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1071, \"Média\", \"Fechado\", \"2026-12-07T00:00:00.000Z\", \"2026-12-08T06:00:00.000Z\", \"2026-12-07T01:00:00.000Z\", \"2026-12-07T09:00:00.000Z\", \"Sim\", \"Não\"},",
+                "        {1072, \"Crítica\", \"Resolvido\", \"2026-12-07T21:00:00.000Z\", \"2026-12-08T07:00:00.000Z\", \"2026-12-07T22:00:00.000Z\", \"2026-12-08T23:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1073, \"Crítica\", \"Fechado\", \"2026-12-08T14:00:00.000Z\", \"2026-12-09T00:00:00.000Z\", \"2026-12-08T22:00:00.000Z\", \"2026-12-10T05:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1074, \"Média\", \"Em Andamento\", \"2026-12-09T19:00:00.000Z\", \"2026-12-11T01:00:00.000Z\", \"2026-12-09T19:00:00.000Z\", null, \"Não\", \"Sim\"},",
+                "        {1075, \"Média\", \"Resolvido\", \"2026-12-10T20:00:00.000Z\", \"2026-12-12T02:00:00.000Z\", \"2026-12-10T16:00:00.000Z\", \"2026-12-11T04:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1076, \"Crítica\", \"Aberto\", \"2026-12-11T17:00:00.000Z\", \"2026-12-12T03:00:00.000Z\", \"2026-12-12T00:00:00.000Z\", null, \"Sim\", \"Sim\"},",
+                "        {1077, \"Crítica\", \"Fechado\", \"2026-12-12T18:00:00.000Z\", \"2026-12-13T04:00:00.000Z\", \"2026-12-12T21:00:00.000Z\", \"2026-12-14T08:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1078, \"Média\", \"Em Andamento\", \"2026-12-13T23:00:00.000Z\", \"2026-12-15T05:00:00.000Z\", \"2026-12-13T18:00:00.000Z\", null, \"Não\", \"Sim\"},",
+                "        {1079, \"Média\", \"Resolvido\", \"2026-12-15T00:00:00.000Z\", \"2026-12-16T06:00:00.000Z\", \"2026-12-15T02:00:00.000Z\", \"2026-12-15T07:00:00.000Z\", \"Sim\", \"Não\"},",
+                "        {1080, \"Crítica\", \"Aberto\", \"2026-12-15T21:00:00.000Z\", \"2026-12-16T07:00:00.000Z\", null, null, \"Sim\", \"Sim\"},",
+                "        {1081, \"Crítica\", \"Fechado\", \"2026-12-16T14:00:00.000Z\", \"2026-12-17T00:00:00.000Z\", \"2026-12-16T23:00:00.000Z\", \"2026-12-18T03:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1082, \"Média\", \"Resolvido\", \"2026-12-17T19:00:00.000Z\", \"2026-12-19T01:00:00.000Z\", \"2026-12-17T20:00:00.000Z\", \"2026-12-19T17:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1083, \"Média\", \"Fechado\", \"2026-12-18T20:00:00.000Z\", \"2026-12-20T02:00:00.000Z\", \"2026-12-18T17:00:00.000Z\", \"2026-12-19T02:00:00.000Z\", \"Não\", \"Não\"},",
+                "        {1084, \"Crítica\", \"Em Andamento\", \"2026-12-19T17:00:00.000Z\", \"2026-12-20T03:00:00.000Z\", \"2026-12-20T01:00:00.000Z\", null, \"Sim\", \"Sim\"},",
+                "        {1085, \"Crítica\", \"Resolvido\", \"2026-12-20T18:00:00.000Z\", \"2026-12-21T04:00:00.000Z\", \"2026-12-20T22:00:00.000Z\", \"2026-12-22T06:00:00.000Z\", \"Sim\", \"Sim\"},",
+                "        {1086, \"Média\", \"Aberto\", \"2026-12-21T23:00:00.000Z\", \"2026-12-23T05:00:00.000Z\", \"2026-12-21T19:00:00.000Z\", null, \"Não\", \"Sim\"},",
+                "        {1087, \"Média\", \"Fechado\", \"2026-12-23T00:00:00.000Z\", \"2026-12-24T06:00:00.000Z\", \"2026-12-23T03:00:00.000Z\", \"2026-12-23T05:00:00.000Z\", \"Sim\", \"Não\"}",
+                "    }),",
+                "    Origem = if Demonstracao then Exemplo else",
+                "        let",
+                "            Pasta = Text.TrimEnd(Text.Trim(PastaCSV), {\"\\\", \"/\"}),",
+                "            Arquivo = File.Contents(Pasta & \"\\taskbee-sla.csv\"),",
+                "            CSV = Csv.Document(Arquivo, [Delimiter=\";\", Encoding=65001, QuoteStyle=QuoteStyle.Csv])",
+                "        in Table.PromoteHeaders(CSV, [PromoteAllScalars=true]),",
+                "    Selecionados = Table.SelectColumns(Origem, Campos),",
+                "    EmBrasilia = (valor as any) as nullable datetime =>",
+                "        if valor = null or valor = \"\" then null else",
+                "        DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(DateTimeZone.FromText(Text.From(valor)), -3)),",
+                "    Datas = Table.TransformColumns(Selecionados, {{\"Resposta até\", EmBrasilia, type nullable datetime}, {\"Resolução até\", EmBrasilia, type nullable datetime}, {\"Respondido em\", EmBrasilia, type nullable datetime}, {\"Resolvido em\", EmBrasilia, type nullable datetime}}),",
+                "    Tipos = Table.TransformColumnTypes(Datas, {{\"Chamado\", Int64.Type}, {\"Prioridade\", type text}, {\"Status\", type text}, {\"Resposta atrasada\", type text}, {\"Resolução atrasada\", type text}}, \"pt-BR\")",
+                "in Tipos"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

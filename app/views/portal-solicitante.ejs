@@ -24,7 +24,7 @@
 
         <!-- Tabela de Chamados -->
         <div class="tabela-responsiva">
-            <table class="tabela-chamados">
+            <table class="tabela-chamados tabela-compacta" role="table" aria-label="Meus chamados">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -39,12 +39,12 @@
                     <% if (typeof chamados !== 'undefined' && chamados.length > 0) { %>
                         <% chamados.forEach(c => { %>
                             <tr>
-                                <td>#<%= c.id %></td>
-                                <td><strong><%= c.titulo %></strong></td>
-                                <td><%= c.tipo %></td>
-                                <td><span class="tag-estado"><%= c.status %></span></td>
-                                <td><%= new Date(c.dataCriacao).toLocaleDateString('pt-PT') %></td>
-                                <td><a href="/chamados/<%= c.id %>" class="link-detalhes">Ver Detalhes</a></td>
+                                <td data-label="ID" class="tabela-valor-curto">#<%= c.id %></td>
+                                <td data-label="Título" class="tabela-destaque"><strong><%= c.titulo %></strong></td>
+                                <td data-label="Tipo" class="tabela-valor-curto"><%= c.tipo %></td>
+                                <td data-label="Estado"><span class="tag-estado"><%= c.status %></span></td>
+                                <td data-label="Data" class="tabela-valor-curto"><%= new Date(c.dataCriacao).toLocaleDateString('pt-PT') %></td>
+                                <td data-label="Ações" class="tabela-linha-inteira tabela-valor-curto"><a href="/chamados/<%= c.id %>" class="link-detalhes">Ver Detalhes</a></td>
                             </tr>
                         <% }) %>
                     <% } else { %>
@@ -62,8 +62,7 @@
         <div class="askbee-banner">
             <div class="askbee-texto">
                 <h3>Conheça o AskBee!</h3>
-                <p>Teste nosso chatbot especializado para tentar resolver seu ticket de maneira mais rápida e eficiente!</p>
-                <small>(Função ainda em desenvolvimento)</small>
+                <p>Faça uma pergunta e consulte orientações da base de conhecimento.</p>
             </div>
             <a href="/IA" class="btn-askbee">Falar com a IA →</a>
         </div>

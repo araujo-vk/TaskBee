@@ -1,8 +1,19 @@
 # TaskBee — plataforma de ITSM
 
+## AskBee para a feira
+
+1. Execute `database/banco.sql` para instalar ou recriar o banco de demonstração junto com a tabela de cota do AskBee. O script apaga os dados de demonstração anteriores e preserva o contador de consumo do AskBee se ele já existir.
+2. Para usar Gemini, crie uma chave em [Google AI Studio](https://aistudio.google.com/apikey), no projeto TaskBee. No `.env` local ou nas variáveis secretas da hospedagem, configure `ASKBEE_PROVIDER=gemini` e `GEMINI_API_KEY` com a chave criada. Para usar OpenAI, configure `ASKBEE_PROVIDER=openai` e `OPENAI_API_KEY`. Para usar apenas a busca local, configure `ASKBEE_PROVIDER=local`. Reinicie o servidor após alterar as variáveis.
+3. Use perguntas e chamados fictícios. Em `/IA`, teste uma pergunta respondida pela base e outra sem artigo relevante com a opção de buscar na internet marcada. No detalhe de um chamado, use a sugestão de próximos passos com uma conta da equipe.
+
+O Gemini usa `gemini-3.1-flash-lite`. Comece com `ASKBEE_GEMINI_WEB=false` para testar a geração a partir dos artigos. Depois de conferir o faturamento do projeto, use `ASKBEE_GEMINI_WEB=true` para habilitar a opção de busca externa na tela. O plano pago é exigido para usar Google Search nesse modelo. Veja [Faturamento do Gemini](https://ai.google.dev/gemini-api/docs/billing) e [Uso no AI Studio](https://aistudio.google.com/usage).
+
+A cota compartilhada e persistente reserva até 300 chamadas de texto e 100 chamadas com busca para ambos os provedores. Uma chamada ao Gemini pode gerar várias consultas ao Google Search. Tentativas com falha também ocupam cota. A classificação automática de categoria e a recuperação de trechos locais continuam disponíveis sem chave. Para OpenAI, acompanhe o [consumo](https://platform.openai.com/usage) e os [créditos](https://platform.openai.com/settings/organization/billing/overview).
+
+
 Projeto de Trabalho de Conclusão de Curso em Informática para Internet, desenvolvido para organizar o atendimento de TI de múltiplas empresas. Cada empresa possui seu próprio conjunto de usuários, chamados, serviços, ativos e artigos de conhecimento.
 
-A proposta do TCC reúne **ITSM, inteligência artificial e Business Intelligence**. O gerenciamento de chamados e os recursos administrativos já estão implementados. O AskBee e a integração direta com uma ferramenta de BI são etapas futuras; a aplicação já exporta CSV para análise externa.
+A proposta do TCC reúne **ITSM, inteligência artificial e Business Intelligence**. A aplicação oferece gerenciamento de chamados, recursos administrativos, o AskBee e um relatório para Power BI Desktop alimentado pelas exportações CSV.
 
 ## Autoria
 
@@ -23,6 +34,7 @@ Turma de 2026, 3º Infonet-AMS, Grupo A, Etec Bartolomeu Bueno da Silva — Anha
 - Dashboard com período de análise, indicadores, gráficos e links para listas de chamados.
 - Gestão de usuários, departamentos, ativos e registros de auditoria.
 - Base de conhecimento com pesquisa, publicação de artigos e avaliação de utilidade.
+- Gestores e administradores podem excluir chamados e artigos da própria empresa na página de detalhes. A exclusão preserva os dados no banco e registra a ação em **Logs**.
 - Notificações na aplicação e avisos temporários de notificações recentes e conquistas.
 - Exportação CSV de chamados, SLA, usuários e departamentos; importação de departamentos e funcionários.
 - Interface responsiva com fonte Lexend, identidade de abelhas/colmeia, modos claro e escuro e temas desbloqueáveis.
@@ -236,7 +248,7 @@ As exportações ficam disponíveis pelos botões das telas ou pelas rotas:
 | Funcionários | `/gestao-usuarios/exportar/usuarios.csv` | Administrador e gestor |
 | Departamentos | `/gestao-usuarios/exportar/departamentos.csv` | Administrador e gestor |
 
-Os arquivos usam ponto e vírgula e dados da empresa da sessão. A exportação de chamados é uma listagem geral da empresa, sem aplicar automaticamente os filtros visuais do Dashboard. Os CSV podem ser usados em uma ferramenta de BI; não há uma conexão direta com um provedor de BI implementada.
+Os arquivos usam ponto e vírgula e dados da empresa da sessão. A exportação de chamados é uma listagem geral da empresa. As datas são exportadas em ISO 8601 (UTC). As colunas de atraso consideram respostas e resoluções registradas depois do prazo. O [relatório editável do Power BI](bi/TaskBee.pbip) tem duas páginas prontas para apresentação. Consulte o [guia para atualizar os dados](bi/README.md).
 
 Para importar, use a seção **Dados em lote** de `/gestao-usuarios`. Salve os arquivos em UTF-8, separados por `;`, com os cabeçalhos abaixo.
 

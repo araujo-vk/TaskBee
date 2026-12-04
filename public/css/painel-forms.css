@@ -17,6 +17,21 @@
     color: var(--texto-principal);
 }
 
+.container-form .novo-chamado-submit { margin-top: 20px; }
+
+.classificacao-sugerida {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--borda-elemento);
+    border-radius: 12px;
+    background: var(--bg-input);
+}
+
+.classificacao-sugerida h3 { margin: 0 0 6px; }
+.classificacao-opcao:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding-block: 6px; }
+.classificacao-opcao p { margin: 0; flex: 1 1 12rem; }
+.classificacao-sugerida button[hidden] { display: none; }
+
 .subtitulo {
     color: var(--texto-secundario);
     font-size: 14px;

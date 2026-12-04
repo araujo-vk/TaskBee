@@ -1,11 +1,13 @@
 const { registrarLog } = require('../../config/logger');
 const { enviarNotificacao } = require('../../config/notificador');
-const { possuiPerfil } = require('../../config/roleMiddleware');
+const { exigirPerfis, possuiPerfil } = require('../../config/roleMiddleware');
+const { ticketTypes } = require('../../config/ticketRecommendations');
+const { normalizarPeriodo, filtroPeriodo } = require('../../config/ticketPeriod');
+const { comTransacao } = require('../../config/transaction');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const TIPOS_CHAMADO = ['incidente', 'requisicao', 'problema', 'mudanca', 'outro'];
 const TIPOS_ANEXO = {
   'image/png': '.png',
   'image/jpeg': '.jpg',
@@ -13,6 +15,12 @@ const TIPOS_ANEXO = {
   'text/plain': '.txt'
 };
 const DIRETORIO_ANEXOS = path.join(__dirname, '..', '..', 'storage', 'tickets');
+const STATUS_FINAIS = ['resolvido', 'fechado', 'concluído', 'concluido'];
+const NOMES_TIPO_CHAMADO = new Map(ticketTypes.map(({ id, name }) => [id, name]));
+
+function statusFinal(nome) {
+  return STATUS_FINAIS.includes(String(nome || '').toLowerCase());
+}
 
 async function carregarOpcoesChamado(db, tenantId) {
   const [categorias, prioridades, servicos] = await Promise.all([
@@ -46,7 +54,7 @@ async function carregarOpcoesChamado(db, tenantId) {
   };
 }
 
-async function buscarTicketAcessivel(db, ticketId, usuario) {
+async function buscarTicketAcessivel(db, ticketId, usuario, bloquear = false) {
   let consulta = `
     SELECT id, requester_id, assigned_to, title, status_id
     FROM tickets
@@ -58,8 +66,25 @@ async function buscarTicketAcessivel(db, ticketId, usuario) {
     parametros.push(usuario.id);
   }
 
+  if (bloquear) consulta += ' FOR UPDATE';
   const [tickets] = await db.query(consulta, parametros);
   return tickets[0] || null;
+}
+
+async function registrarComentario(conexao, usuario, ticket, comentario, interno) {
+  const [registro] = await conexao.query(`
+    INSERT INTO ticket_comments (tenant_id, ticket_id, user_id, comment, is_internal)
+    VALUES (?, ?, ?, ?, ?)
+  `, [usuario.tenantId, ticket.id, usuario.id, comentario, interno]);
+
+  if (!interno && possuiPerfil(usuario, 1, 2, 3) && Number(ticket.requester_id) !== Number(usuario.id)) {
+    await conexao.query(`
+      UPDATE sla_tracking st
+      JOIN ticket_comments tc ON tc.tenant_id = st.tenant_id AND tc.ticket_id = st.ticket_id
+      SET st.responded_at = tc.created_at
+      WHERE st.tenant_id = ? AND st.ticket_id = ? AND tc.id = ? AND st.responded_at IS NULL
+    `, [usuario.tenantId, ticket.id, registro.insertId]);
+  }
 }
 
 module.exports = function (app) {
@@ -72,7 +97,7 @@ module.exports = function (app) {
       const valores = servicoId && opcoes.servicos.some(item => item.id === servicoId)
         ? { serviceId: servicoId }
         : {};
-      res.render('novo-chamado', { erro: null, ...opcoes, valores });
+      res.render('novo-chamado', { erro: null, ...opcoes, valores, ticketTypes });
     } catch (error) {
       console.error('Erro ao carregar opções do chamado:', error);
       res.status(500).send('Erro ao carregar o formulário de chamado.');
@@ -102,11 +127,11 @@ module.exports = function (app) {
     try {
       opcoes = await carregarOpcoesChamado(req.db, usuario.tenantId);
 
-      if (!dados.titulo || dados.titulo.length > 200 || !dados.descricao || !TIPOS_CHAMADO.includes(dados.tipo)) {
+      if (!dados.titulo || dados.titulo.length > 200 || !dados.descricao || !ticketTypes.some(type => type.id === dados.tipo)) {
         return res.status(400).render('novo-chamado', {
           erro: 'Preencha o título, a descrição e um tipo válido. O título deve ter até 200 caracteres.',
           ...opcoes,
-          valores: dados
+          valores: dados, ticketTypes
         });
       }
 
@@ -118,7 +143,7 @@ module.exports = function (app) {
         return res.status(400).render('novo-chamado', {
           erro: 'Categoria, prioridade ou serviço inválido para esta empresa.',
           ...opcoes,
-          valores: dados
+          valores: dados, ticketTypes
         });
       }
 
@@ -229,7 +254,7 @@ module.exports = function (app) {
       res.status(500).render('novo-chamado', {
         erro: 'Ocorreu um erro ao registar o chamado.',
         ...(opcoes || { categorias: [], prioridades: [], servicos: [] }),
-        valores: dados
+        valores: dados, ticketTypes
       });
     }
   });
@@ -263,6 +288,7 @@ module.exports = function (app) {
       busca: String(req.query.busca || '').trim().slice(0, 100),
       visao: ['ativos','fechados','todos'].includes(req.query.visao) ? req.query.visao : 'ativos',
       dashboard: ['abertos','andamento','concluidos','urgentes','atrasados'].includes(req.query.dashboard) ? req.query.dashboard : '',
+      periodo: normalizarPeriodo(req.query.periodo),
       statusId: Number(req.query.status_id) || null,
       prioridadeId: Number(req.query.prioridade_id) || null,
       categoriaId: Number(req.query.categoria_id) || null
@@ -278,8 +304,9 @@ module.exports = function (app) {
         LEFT JOIN ticket_categories c ON c.id = t.category_id AND c.tenant_id = t.tenant_id
         LEFT JOIN users u ON u.id = t.requester_id AND u.tenant_id = t.tenant_id
       `;
-      let condicoes = ' WHERE t.tenant_id = ? AND t.deleted_at IS NULL';
-      const params = [usuario.tenantId];
+      const periodoSql = filtroPeriodo(filtros.periodo);
+      let condicoes = ` WHERE t.tenant_id = ? AND t.deleted_at IS NULL${periodoSql.clausula}`;
+      const params = [usuario.tenantId, ...periodoSql.parametros];
       const finalizadoSql = "LOWER(COALESCE(s.name,'')) IN ('resolvido','fechado','concluído','concluido')";
       if (filtros.visao === 'ativos') condicoes += ` AND NOT (${finalizadoSql})`;
       if (filtros.visao === 'fechados') condicoes += ` AND ${finalizadoSql}`;
@@ -339,6 +366,7 @@ module.exports = function (app) {
         busca: filtros.busca,
         visao: filtros.visao,
         dashboard: filtros.dashboard,
+        periodo: filtros.periodo,
         status_id: filtros.statusId || '',
         prioridade_id: filtros.prioridadeId || '',
         categoria_id: filtros.categoriaId || ''
@@ -346,6 +374,8 @@ module.exports = function (app) {
 
       res.render('chamados', {
         chamados, status, prioridades, categorias, filtros,
+        chamadoExcluido: req.query.excluido === '1',
+        nomesTipoChamado: NOMES_TIPO_CHAMADO,
         paginaAtual: Math.min(pagina, totalPaginas), totalPaginas, queryBase,
         sortAtual: sort, ordemAtual: order
       });
@@ -463,7 +493,10 @@ module.exports = function (app) {
 
       res.render('detalhes-chamado', {
         chamado: resultados[0],
-        status,
+        podeExcluir: possuiPerfil(usuario, 1, 2),
+        status: status.map(item => ({ ...item, final: statusFinal(item.name) })),
+        chamadoFinalizado: statusFinal(resultados[0].status),
+        erroStatus: req.query.erroStatus === 'solucao',
         comentarios,
         historico,
         anexos,
@@ -487,14 +520,13 @@ module.exports = function (app) {
     }
 
     try {
-      const ticket = await buscarTicketAcessivel(req.db, chamadoId, usuario);
-      if (!ticket) return res.redirect('/erro/404');
-
       const interno = possuiPerfil(usuario, 1, 2, 3) && req.body.interno === '1';
-      await req.db.query(`
-        INSERT INTO ticket_comments (tenant_id, ticket_id, user_id, comment, is_internal)
-        VALUES (?, ?, ?, ?, ?)
-      `, [usuario.tenantId, chamadoId, usuario.id, comentario, interno]);
+      const ticket = await comTransacao(req.db, async conexao => {
+        const encontrado = await buscarTicketAcessivel(conexao, chamadoId, usuario, true);
+        if (encontrado) await registrarComentario(conexao, usuario, encontrado, comentario, interno);
+        return encontrado;
+      });
+      if (!ticket) return res.redirect('/erro/404');
 
       const destinatario = Number(ticket.requester_id) !== Number(usuario.id)
         ? ticket.requester_id
@@ -657,6 +689,7 @@ module.exports = function (app) {
     const usuario = req.session.usuarioLogado;
     const chamadoId = req.params.id;
     const statusId = Number(req.body.status_id);
+    const solucao = typeof req.body.solucao === 'string' ? req.body.solucao.trim() : '';
 
     if (!usuario) {
       return res.redirect('/login');
@@ -666,83 +699,60 @@ module.exports = function (app) {
       return res.redirect('/erro/403');
     }
 
-    if (!Number.isInteger(statusId)) {
+    if (!Number.isInteger(statusId) || statusId <= 0) {
       return res.status(400).send('Status inválido.');
     }
 
     try {
-      // Busca dados do ticket para identificar o solicitante e título
-      const [ticketInfo] = await req.db.query(
-        `SELECT t.requester_id, t.title, t.status_id, s.name AS status_atual
-         FROM tickets t
-         LEFT JOIN statuses s ON s.id = t.status_id AND s.tenant_id = t.tenant_id
-         WHERE t.id = ? AND t.tenant_id = ? AND t.deleted_at IS NULL`,
-        [chamadoId, usuario.tenantId]
-      );
+      const detalhe = `/chamados/${chamadoId}`;
+      const resultado = await comTransacao(req.db, async conexao => {
+        const ticket = await buscarTicketAcessivel(conexao, chamadoId, usuario, true);
+        if (!ticket) return { destino: '/erro/404' };
+        if (Number(ticket.status_id) === statusId) return { destino: detalhe };
 
-      if (ticketInfo.length === 0) {
-        return res.redirect('/erro/404');
-      }
-
-      const [statusValido] = await req.db.query(
-        'SELECT id, name FROM statuses WHERE id = ? AND tenant_id = ?',
-        [statusId, usuario.tenantId]
-      );
-
-      if (statusValido.length === 0) {
-        return res.status(400).send('Status inválido para esta empresa.');
-      }
-
-      const nomeStatus = String(statusValido[0].name || '').toLowerCase();
-      const resolvido = ['resolvido', 'fechado', 'concluído', 'concluido'].includes(nomeStatus);
-      const emAtendimento = !['aberto', 'novo'].includes(nomeStatus);
-
-      await req.db.query(
-        `UPDATE tickets
-         SET status_id = ?, closed_at = CASE WHEN ? = 1 THEN COALESCE(closed_at, NOW()) ELSE NULL END
-         WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL`,
-        [statusId, resolvido ? 1 : 0, chamadoId, usuario.tenantId]
-      );
-
-      await req.db.query(`
-        INSERT INTO ticket_history (tenant_id, ticket_id, field_changed, old_value, new_value, changed_by)
-        VALUES (?, ?, 'status', ?, ?, ?)
-      `, [
-        usuario.tenantId,
-        chamadoId,
-        ticketInfo[0].status_atual || `Status #${ticketInfo[0].status_id}`,
-        statusValido[0].name,
-        usuario.id
-      ]);
-
-      if (emAtendimento) {
-        await req.db.query(
-          `UPDATE sla_tracking
-           SET responded_at = COALESCE(responded_at, NOW())
-           WHERE ticket_id = ? AND tenant_id = ?`,
-          [chamadoId, usuario.tenantId]
+        const [status] = await conexao.query(
+          'SELECT id, name FROM statuses WHERE tenant_id = ? AND id IN (?, ?)',
+          [usuario.tenantId, ticket.status_id, statusId]
         );
-      }
+        const anterior = status.find(item => Number(item.id) === Number(ticket.status_id));
+        const atual = status.find(item => Number(item.id) === statusId);
+        if (!atual) return { statusInvalido: true };
 
-      if (resolvido) {
-        await req.db.query(
-          `UPDATE sla_tracking
-           SET resolved_at = COALESCE(resolved_at, NOW()),
-               breached = CASE WHEN resolution_due_at < NOW() THEN TRUE ELSE breached END
-           WHERE ticket_id = ? AND tenant_id = ?`,
-          [chamadoId, usuario.tenantId]
-        );
-      } else {
-        await req.db.query(
-          `UPDATE sla_tracking
-           SET resolved_at = NULL,
-               breached = CASE WHEN resolution_due_at < NOW() THEN TRUE ELSE FALSE END
-           WHERE ticket_id = ? AND tenant_id = ?`,
-          [chamadoId, usuario.tenantId]
-        );
-      }
+        const finalizado = statusFinal(atual.name);
+        const precisaSolucao = finalizado && !statusFinal(anterior?.name);
+        if (precisaSolucao && (!solucao || solucao.length > 4000)) {
+          return { destino: `${detalhe}?erroStatus=solucao#gestao-chamado` };
+        }
 
-      // REGISTO DE LOG DE AUDITORIA
+        await conexao.query(`
+          UPDATE tickets
+          SET status_id = ?, closed_at = IF(?, COALESCE(closed_at, NOW()), NULL)
+          WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL
+        `, [statusId, finalizado, chamadoId, usuario.tenantId]);
+
+        await conexao.query(`
+          INSERT INTO ticket_history (tenant_id, ticket_id, field_changed, old_value, new_value, changed_by)
+          VALUES (?, ?, 'status', ?, ?, ?)
+        `, [usuario.tenantId, chamadoId, anterior?.name || `Status #${ticket.status_id}`, atual.name, usuario.id]);
+
+        if (precisaSolucao) {
+          await registrarComentario(conexao, usuario, ticket, `Solução registrada:\n${solucao}`, false);
+        }
+
+        await conexao.query(`
+          UPDATE sla_tracking
+          SET resolved_at = IF(?, COALESCE(resolved_at, NOW()), NULL),
+              breached = IF(resolution_due_at < COALESCE(resolved_at, NOW()), TRUE, FALSE)
+          WHERE ticket_id = ? AND tenant_id = ?
+        `, [finalizado, chamadoId, usuario.tenantId]);
+        return { ticket, atual, finalizado };
+      });
+
+      if (resultado.statusInvalido) return res.status(400).send('Status inválido para esta empresa.');
+      if (resultado.destino) return res.redirect(resultado.destino);
+      const { ticket, atual, finalizado } = resultado;
+      res.locals.statusChamadoAtualizado = true;
+
       await registrarLog(
         req.db,
         usuario.tenantId,
@@ -750,78 +760,45 @@ module.exports = function (app) {
         'Atualizar',
         'Chamado',
         chamadoId,
-        `Status alterado de ID ${ticketInfo[0].status_id} para ID ${statusId}`
+        `Status alterado de ID ${ticket.status_id} para ID ${statusId}`
       );
 
-      // DISPARO DE NOTIFICAÇÃO AO SOLICITANTE
-      if (ticketInfo.length > 0 && ticketInfo[0].requester_id !== usuario.id) {
-        const requesterId = ticketInfo[0].requester_id;
-        const tituloTicket = ticketInfo[0].title;
-
-        // A notificação acompanha o nome configurado para o status do tenant.
-        if (resolvido) {
-          await enviarNotificacao(
-            req.db,
-            usuario.tenantId,
-            requesterId,
-            'Chamado Resolvido',
-            `O seu chamado #${chamadoId} ("${tituloTicket}") foi marcado como resolvido.`,
-            'success',
-            `/chamados/${chamadoId}`
-          );
-        } else {
-          await enviarNotificacao(
-            req.db,
-            usuario.tenantId,
-            requesterId,
-            'Atualização de Chamado',
-            `O estado do seu chamado #${chamadoId} ("${tituloTicket}") foi alterado.`,
-            'info',
-            `/chamados/${chamadoId}`
-          );
-        }
+      if (Number(ticket.requester_id) !== Number(usuario.id)) {
+        await enviarNotificacao(
+          req.db,
+          usuario.tenantId,
+          ticket.requester_id,
+          finalizado ? `Chamado ${atual.name}` : 'Atualização de Chamado',
+          `O status do seu chamado #${chamadoId} ("${ticket.title}") mudou para “${atual.name}”.`,
+          finalizado ? 'success' : 'info',
+          detalhe
+        );
       }
 
-      res.redirect(`/chamados/${chamadoId}`);
+      return res.redirect(detalhe);
     } catch (error) {
       console.error('Erro ao atualizar estado:', error);
       res.status(500).send('Erro interno do servidor');
     }
   });
 
-  // 6. Excluir um chamado (Apenas Gestores/Admins)
-  app.post('/chamados/:id/excluir', async (req, res) => {
-    const usuario = req.session.usuarioLogado;
-    const chamadoId = req.params.id;
-
-    if (!usuario) {
-      return res.redirect('/login');
-    }
-
-    if (!possuiPerfil(usuario, 1, 2)) {
-      return res.redirect('/erro/403');
-    }
+  app.post('/chamados/:id/excluir', exigirPerfis(1, 2), async (req, res) => {
+    const usuario = req.usuario;
+    const chamadoId = Number(req.params.id);
+    if (!Number.isSafeInteger(chamadoId) || chamadoId <= 0) return res.redirect('/erro/404');
 
     try {
-      const [resultado] = await req.db.query(
-        `UPDATE tickets SET deleted_at = NOW() WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL`,
-        [chamadoId, usuario.tenantId]
-      );
-
-      if (resultado.affectedRows === 0) return res.redirect('/erro/404');
-
-      // REGISTO DE LOG DE AUDITORIA
-      await registrarLog(
-        req.db,
-        usuario.tenantId,
-        usuario.id,
-        'Arquivar',
-        'Chamado',
-        chamadoId,
-        `Chamado #${chamadoId} arquivado.`
-      );
-
-      res.redirect('/chamados');
+      const excluido = await comTransacao(req.db, async conexao => {
+        const [resultado] = await conexao.query(
+          'UPDATE tickets SET deleted_at = NOW() WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL',
+          [chamadoId, usuario.tenantId]
+        );
+        if (!resultado.affectedRows) return false;
+        await registrarLog(conexao, usuario.tenantId, usuario.id, 'Excluir', 'Chamado', chamadoId,
+          `Chamado #${chamadoId} excluído das listagens.`, { obrigatorio: true });
+        return true;
+      });
+      return res.redirect(excluido ? '/chamados?excluido=1' : '/erro/404');
     } catch (error) {
       console.error('Erro ao excluir chamado:', error);
       res.status(500).send('Erro ao tentar excluir chamado.');

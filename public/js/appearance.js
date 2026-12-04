@@ -34,7 +34,7 @@
         const response = await fetch('/api/atualizar-tema',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':config.csrf},body:JSON.stringify({tema:choice})});
         if (!response.ok) throw new Error('Não foi possível salvar esse tema. Tente novamente.');
       }
-      try { localStorage.setItem(storageKey,choice); localStorage.setItem('tema',choice); } catch { /* Navegação privada permite usar o tema nesta página. */ }
+      try { localStorage.setItem(storageKey,choice); localStorage.setItem('tema',choice); } catch {}
       document.querySelectorAll('[data-theme-feedback]').forEach(el => { el.textContent = 'Aparência salva.'; });
     } catch (error) {
       apply(previous);

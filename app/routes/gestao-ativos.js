@@ -1,5 +1,4 @@
 module.exports = function (app) {
-  // Listagem de ativos
   app.get("/gestao-ativos", async function (request, response) {
     try {
       const userId = request.session.usuarioLogado && request.session.usuarioLogado.id;
@@ -31,7 +30,6 @@ module.exports = function (app) {
     }
   });
 
-  // Cadastro de novo ativo
   app.post("/gestao-ativos/cadastrar", async function (request, response) {
     try {
       const userId = request.session.usuarioLogado && request.session.usuarioLogado.id;

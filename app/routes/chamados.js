@@ -89,7 +89,6 @@ async function registrarComentario(conexao, usuario, ticket, comentario, interno
 
 module.exports = function (app) {
 
-  // 1. Exibir formulário de novo chamado
   app.get('/chamados/novo', async (req, res) => {
     try {
       const opcoes = await carregarOpcoesChamado(req.db, req.session.usuarioLogado.tenantId);
@@ -104,7 +103,6 @@ module.exports = function (app) {
     }
   });
 
-  // 2. Processar a criação do chamado
   app.post('/chamados/novo', async (req, res) => {
     const { titulo, descricao, tipo, category_id, priority_id, service_id } = req.body;
     const usuario = req.session.usuarioLogado;
@@ -237,7 +235,6 @@ module.exports = function (app) {
         conexao.release();
       }
 
-      // REGISTO DE LOG DE AUDITORIA
       await registrarLog(
         req.db,
         usuario.tenantId,
@@ -259,7 +256,6 @@ module.exports = function (app) {
     }
   });
 
-  // 3. Listar chamados do Tenant com Ordenação
   app.get('/chamados', async (req, res) => {
     const usuario = req.session.usuarioLogado;
 
@@ -267,7 +263,6 @@ module.exports = function (app) {
       return res.redirect('/login');
     }
 
-    // Identifica e padroniza o nível de acesso
     const userRole = Number(usuario.roleId);
 
     const colunasPermitidas = {
@@ -385,7 +380,6 @@ module.exports = function (app) {
     }
   });
 
-  // 4. Detalhes de um chamado específico
   app.get('/chamados/:id', async (req, res) => {
     const usuario = req.session.usuarioLogado;
     const chamadoId = req.params.id;
@@ -427,7 +421,6 @@ module.exports = function (app) {
 
       const params = [chamadoId, usuario.tenantId];
 
-      // Se for Solicitante (nível 4), só permite visualizar se ele for o criador do chamado
       if (userRole === 4) {
         query += ` AND t.requester_id = ?`;
         params.push(usuario.id);
@@ -508,7 +501,6 @@ module.exports = function (app) {
     }
   });
 
-  // 5. Registrar comentário público ou interno no chamado
   app.post('/chamados/:id/comentarios', async (req, res) => {
     const usuario = req.session.usuarioLogado;
     const chamadoId = Number(req.params.id);
@@ -550,7 +542,6 @@ module.exports = function (app) {
     }
   });
 
-  // 6. Upload controlado de anexos, armazenados fora da pasta pública
   app.post('/chamados/:id/anexos', async (req, res) => {
     const usuario = req.session.usuarioLogado;
     const chamadoId = Number(req.params.id);
@@ -617,7 +608,6 @@ module.exports = function (app) {
     }
   });
 
-  // 7. Atribuir ou remover o responsável técnico
   app.post('/chamados/:id/responsavel', async (req, res) => {
     const usuario = req.session.usuarioLogado;
     const chamadoId = Number(req.params.id);
@@ -684,7 +674,6 @@ module.exports = function (app) {
     }
   });
 
-  // 7. Atualizar o estado do chamado (para Técnicos/Gestores)
   app.post('/chamados/:id/status', async (req, res) => {
     const usuario = req.session.usuarioLogado;
     const chamadoId = req.params.id;

@@ -1,4 +1,3 @@
-/* --- ESTILOS DO DASHBOARD --- */
 
 .container-pagina {
     max-width: 1200px;
@@ -79,7 +78,6 @@
     color: var(--texto-secundario, #64748b);
 }
 
-/* CARDS DE MÉTRICAS E REORGANIZAÇÃO */
 .cards-metrica {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -112,7 +110,6 @@
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
 }
 
-/* Estado ativo do card (substituição do 'ring' por outline e box-shadow válidos) */
 .card-metrica.ativo {
     outline: 2px solid var(--cor-laranja, #ff9800);
     outline-offset: -2px;
@@ -124,7 +121,6 @@
 .card-metrica.andamento { border-left-color: #3b82f6; }
 .card-metrica.concluidos { border-left-color: #10b981; }
 
-/* HIGHLIGHTS DE MAIOR PRIORIDADE (ATRASADOS E URGENTES) */
 .card-metrica.destaque-alerta {
     border-left-color: #dc2626;
     background: linear-gradient(135deg, var(--bg-cartao, #ffffff) 80%, rgba(220, 38, 38, 0.08));
@@ -202,7 +198,6 @@
     font-size: 1.35rem;
 }
 
-/* SEÇÃO DO GRÁFICO */
 .secao-graficos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -236,7 +231,6 @@
     width: 100%;
 }
 
-/* SEÇÃO DA TABELA */
 .secao-card {
     background-color: var(--bg-cartao, #ffffff);
     border: 1px solid var(--borda-elemento, #e2e8f0);
@@ -277,7 +271,6 @@
     font-weight: 600;
 }
 
-/* DESTAQUES NA TABELA */
 .linha-atrasada {
     background-color: rgba(220, 38, 38, 0.06) !important;
 }
@@ -301,7 +294,6 @@
     padding: 20px;
 }
 
-/* TAGS E BADGES DE STATUS / SLA */
 .tag-status, .tag-prioridade, .tag-sla {
     display: inline-block;
     padding: 4px 10px;
@@ -335,10 +327,7 @@
     font-size: 0.85rem;
 }
 
-/* MODOS CLARO / ESCURO ESPECÍFICOS */
-/* Paletas de cor centralizadas em config/themes.js. */
 
-/* RESPONSIVIDADE MOBILE */
 @media (max-width: 768px) {
     .barra-painel { flex-wrap: wrap; }
     .barra-painel form { flex-basis: 100%; }

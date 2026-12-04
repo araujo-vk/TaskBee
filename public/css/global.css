@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap');
 
-/* TaskBee — cores padrão de segurança. As paletas completas vêm de config/themes.js. */
 :root {
   color-scheme:light; --largura-sidebar:252px; --fonte-principal:'Lexend',sans-serif;
   --bg-site:#f5f1e7; --bg-cartao:#fffdf8; --bg-header:#262b24; --bg-footer:#f0ede4;

@@ -1,4 +1,3 @@
-/* public/css/detalhes.css */
 .container-detalhes {
     width: 95%;
     max-width: 800px;
@@ -73,7 +72,7 @@
 }
 
 .alterar-status {
-    background: rgba(249, 115, 22, 0.1); /* Laranja com 10% de transparência (Funciona em ambos modos) */
+    background: rgba(249, 115, 22, 0.1);
     padding: 20px;
     border-radius: 8px;
     margin-bottom: 25px;

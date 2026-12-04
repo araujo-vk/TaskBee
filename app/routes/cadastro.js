@@ -20,7 +20,6 @@ module.exports = function (app) {
     }
 
     try {
-      // 1. Busca o ID da empresa através do CNPJ informado
       const [empresaEncontrada] = await request.db.query(
         "SELECT id FROM tenants WHERE cnpj = ? AND is_active = TRUE",
         [cnpj_empresa]
@@ -33,7 +32,7 @@ module.exports = function (app) {
       }
 
       const tenantId = empresaEncontrada[0].id;
-      const defaultRoleId = 4; // Solicitante / Usuário comum
+      const defaultRoleId = 4;
 
       const [duplicados] = await request.db.query(`
         SELECT email FROM users WHERE tenant_id = ? AND email = ?
@@ -44,17 +43,14 @@ module.exports = function (app) {
         return response.status(409).render('cadastro', { mensagem: 'Já existe uma conta ou solicitação pendente para este e-mail.' });
       }
 
-      // 2. Gera o hash seguro da senha
       const passwordHash = await bcrypt.hash(senha, SALT_ROUNDS);
 
-      // 3. Cadastra na tabela de pendentes com a senha criptografada
       const [resultPending] = await request.db.query(
         `INSERT INTO pending_users (tenant_id, name, email, password_hash, role_id, status) 
         VALUES (?, ?, ?, ?, ?, 'pendente')`,
         [tenantId, String(nome).trim(), String(email).trim().toLowerCase(), passwordHash, defaultRoleId]
       );
 
-      // 4. Registo no Log de Auditoria
       await registrarLog(
         request.db, 
         tenantId, 
@@ -88,7 +84,6 @@ module.exports = function (app) {
 
     try {
       await conexao.beginTransaction();
-      // 1. Cria a empresa na tabela tenants
       const [resultTenant] = await conexao.query(
         "INSERT INTO tenants (name, cnpj, email) VALUES (?, ?, ?)",
         [String(nome).trim(), String(cnpj).trim(), String(email).trim().toLowerCase()]
@@ -96,11 +91,9 @@ module.exports = function (app) {
 
       const newTenantId = resultTenant.insertId;
 
-      // 2. Gera o hash seguro da senha
       const passwordHash = await bcrypt.hash(senha, SALT_ROUNDS);
 
-      // 3. Cria o primeiro Usuário Administrador com senha criptografada
-      const adminRoleId = 1; // ID 1 = Admin
+      const adminRoleId = 1;
       const [resultUser] = await conexao.query(
         `INSERT INTO users (tenant_id, name, email, password_hash, role_id, is_active) 
         VALUES (?, ?, ?, ?, ?, TRUE)`,
@@ -132,7 +125,6 @@ module.exports = function (app) {
         `, [newTenantId, `SLA ${prioridade.name}`, prioridade.id, resposta, resolucao]);
       }
 
-      // 4. Registo no Log de Auditoria
       await conexao.query(`
         INSERT INTO audit_logs (tenant_id, user_id, action, entity, entity_id, details)
         VALUES (?, ?, 'Criação', 'Empresa', ?, ?)

@@ -1,4 +1,3 @@
-/* Componentes visuais compartilhados. Carregado depois dos layouts de cada tela. */
 body {
   background-image:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--cor-amarelo) 9%,transparent),transparent 45%),radial-gradient(ellipse at 15% 100%,color-mix(in srgb,var(--acento-terciario) 7%,transparent),transparent 50%);
   background-attachment:fixed;
@@ -21,7 +20,6 @@ body main > header::before,body .cabecalho-pagina::before,body .cabecalho-config
 body .cabecalho-dashboard { display:block; }
 body .cabecalho-dashboard .acoes-dashboard { float:right; margin-top:-45px; }
 
-/* Cards: moldura, iluminação de superfície e cantos que lembram uma célula aberta. */
 body :is(.container-form,.container-detalhes,.conteudo-chamados,.pagina-pendente,.secao-card,.grafico-card,.card-cadastro,.servico-card,.kb-editor,.kb-artigos article,.artigo > article,.feedback-artigo,.perfil-card,.form-card,.hero-container,.card-info,.feature,.notificacao,.kpi-card,.card-metrica,.codigo-temas) {
   color:var(--texto-principal); background:linear-gradient(145deg,color-mix(in srgb,var(--bg-cartao) 96%,var(--cor-amarelo)),var(--bg-cartao) 40%);
   border:1px solid var(--borda-elemento); border-radius:var(--raio-card) var(--raio-card) 9px var(--raio-card);
@@ -39,7 +37,6 @@ body .servico-card h2 { font-size:1.25rem; margin:8px 0; }
 body :is(.grade-servicos,.cards-grid,.features) { gap:20px; }
 body .grade-servicos { grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); }
 
-/* Formulários: alinhamento previsível, alvos de toque e foco com contraste. */
 body :is(main,.container) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) {
   min-height:46px; padding:11px 13px; border:1px solid var(--borda-forte); border-radius:var(--raio-campo);
   background:var(--bg-input); color:var(--texto-principal); box-shadow:inset 0 2px 3px rgb(var(--sombra-cor)/.025); font-size:.87rem;
@@ -65,7 +62,6 @@ body .form-novo,body .lista-cadastros form { flex-wrap:wrap; }
 body .form-novo > :is(input,select),body .lista-cadastros form > :is(input,select) { flex:1 1 130px; }
 body .form-novo button,body .lista-cadastros button { flex:0 0 auto; }
 
-/* Tabelas e rótulos mantêm leitura nítida em todas as paletas. */
 body :is(.tabela-responsiva,.tabela-wrapper,.tabela-container) { border-radius:16px; border:1px solid var(--borda-elemento); overflow:auto; }
 body main table { width:100%; border-collapse:collapse; text-align:left; font-size:.82rem; }
 body main th { padding:15px 17px; background:var(--bg-input); color:var(--texto-principal); font-size:.7rem; font-weight:600; letter-spacing:.035em; border-bottom:1px solid var(--borda-forte); white-space:nowrap; }
@@ -92,7 +88,6 @@ body :is(.feedback,.feedback-msg,.mensagem-feedback,.mensagem-alerta,.mensagem-e
 body :is(.feedback,.feedback-msg,.mensagem-feedback,.mensagem-alerta).erro,body .mensagem-erro { color:var(--estado-erro); background:var(--bg-cartao); border-color:var(--estado-erro); }
 body :is(.feedback,.feedback-msg,.mensagem-feedback,.mensagem-alerta).sucesso,body .mensagem-sucesso { color:var(--estado-sucesso); background:var(--bg-cartao); border-color:var(--estado-sucesso); }
 
-/* Dashboard: visão geral, medidas de serviço, distribuições e fila operacional. */
 body .container-pagina { padding:0; }
 body .barra-painel { border-bottom:1px solid var(--borda-elemento); padding-bottom:24px; margin-bottom:30px; }
 body .barra-painel input { background:var(--bg-cartao); }
@@ -124,7 +119,6 @@ body .visoes-chamados a,body .paginacao a { color:var(--texto-principal); paddin
 body .visoes-chamados a[aria-current],body .paginacao a.ativo { color:var(--texto-botao); background:var(--cor-amarelo); }
 body .visoes-chamados a:hover,body .paginacao a:hover { box-shadow:inset 0 0 0 1px var(--borda-forte); }
 
-/* Perfil, personalização e detalhes do chamado. */
 body .config-grid { grid-template-columns:minmax(230px,.75fr) minmax(0,1.8fr); gap:24px; }
 body .avatar-perfil { width:86px; height:80px; line-height:80px; border-radius:24px 24px 8px 24px; background:var(--bg-acento); border:1px solid var(--borda-elemento); }
 body .perfil-card .tag-role { margin-bottom:8px; }
@@ -157,7 +151,6 @@ body .askbee-texto small { color:var(--cor-link-secundaria); }
 body .codigo-temas form { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
 body .pagina-pendente > a { display:inline-block; margin:7px 12px 7px 0; }
 
-/* Entrada e apresentação pública. */
 body:has(.hero-wrapper) main { background:transparent; overflow:visible; }
 body:has(.hero-wrapper) main::before { content:none; }
 body .hero-container { border-radius:32px 32px 10px 32px; padding:clamp(24px,5vw,64px); gap:32px; }
@@ -199,8 +192,6 @@ body hr { border:0; border-top:1px solid var(--borda-elemento); }
 }
 @media(max-width:420px) { body .filtros-chamados { grid-template-columns:1fr; } body .cards-metrica { gap:8px; } body .card-metrica { padding:18px 12px; } body .card-metrica::after { display:none; } }
 
-/* A largura útil inclui a navegação lateral: filhos de grid/flex podem encolher.
-   Tabelas largas rolam dentro do próprio painel, sem ampliar o documento. */
 body > main,body > .container,body .footer-content { min-width:0; max-width:100%; }
 body main :where(*) { min-width:0; }
 body main :is(.tabela-responsiva,.tabela-container,.tabela-wrapper) { width:100%; max-width:100%; min-width:0; }

@@ -1,6 +1,5 @@
 const { obterRoleId } = require('./roleMiddleware');
 
-// Páginas de visitante; /admin continua exigindo sessão de qualquer perfil.
 const rotasPublicas = new Set([
   '/login',
   '/cadastro',
@@ -11,7 +10,6 @@ const rotasPublicas = new Set([
 ]);
 
 
-// As chaves mais específicas devem ser avaliadas primeiro.
 const restricoes = [
   { prefixo: '/IA/relatorios', perfis: [1, 2] },
   { prefixo: '/gestao-usuarios', perfis: [1, 2] },
@@ -39,7 +37,6 @@ async function validarSessao(req, res, next) {
   const usuario = req.session && req.session.usuarioLogado;
 
   if (usuario) {
-    // Normaliza sessões antigas sem quebrar uma sessão criada antes desta correção.
     usuario.roleId = obterRoleId(usuario);
     usuario.tenantId = Number(usuario.tenantId ?? usuario.tenant_id);
     usuario.nome = usuario.nome || usuario.name;
@@ -62,7 +59,6 @@ async function validarSessao(req, res, next) {
         return sessaoInvalida();
       }
 
-      // Atualiza o papel e o nome caso um gestor tenha alterado a conta.
       usuario.nome = usuariosAtivos[0].name;
       usuario.roleId = Number(usuariosAtivos[0].role_id);
       usuario.tenantId = Number(usuariosAtivos[0].tenant_id);

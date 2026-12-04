@@ -1,14 +1,12 @@
-/* public/css/index.css */
 
 main {
     background-color: var(--cor-laranja);
     width: 100%;
     position: relative;
     z-index: 1;
-    overflow: hidden; /* Evita que a imagem gere barras de rolagem indesejadas */
+    overflow: hidden;
 }
 
-/* Pseudo-elemento para aplicar a logo centralizada, fixa e com filtro */
 main::before {
     content: "";
     position: absolute;
@@ -18,11 +16,11 @@ main::before {
     height: 100%;
     background-image: url('/TaskBee-Logo.png');
     background-repeat: no-repeat;
-    background-position: center center; /* Centraliza a imagem no meio da seção */
-    background-size: 550px; /* Define o tamanho maior da imagem */
-    background-attachment: fixed; /* Mantém a imagem fixa enquanto a página rola */
-    opacity: 0.1; /* Controla a visibilidade no fundo laranja */
-    filter: grayscale(100%) brightness(0.4); /* Filtro aplicado exclusivamente à logo */
+    background-position: center center;
+    background-size: 550px;
+    background-attachment: fixed;
+    opacity: 0.1;
+    filter: grayscale(100%) brightness(0.4);
     z-index: -1;
     pointer-events: none;
 }
@@ -185,6 +183,6 @@ main::before {
     .section-title { font-size: 2rem; }
     
     main::before {
-        background-size: 320px; /* Reduz a imagem no mobile */
+        background-size: 320px;
     }
 }

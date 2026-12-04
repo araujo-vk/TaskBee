@@ -1,4 +1,3 @@
-// public/js/routes/configuracoes-user_6.js (ou o caminho equivalente no seu projeto)
 
 const bcrypt = require('bcrypt');
 const { themes, byId, unlock } = require('../../config/themes');
@@ -12,7 +11,6 @@ module.exports = function (app) {
         return response.redirect("/login");
       }
 
-      // ADICIONADO: u.tema na query SQL
       const sql = `
         SELECT 
           u.name AS nome, 
@@ -92,9 +90,6 @@ module.exports = function (app) {
     }
   });
 
-  // =======================================================
-  // NOVO ENDPOINT: Salvar o tema do usuário via AJAX (Fetch)
-  // =======================================================
   app.post("/api/atualizar-tema", async function (request, response) {
     try {
       const userId = request.session.usuarioLogado && request.session.usuarioLogado.id;
@@ -104,7 +99,6 @@ module.exports = function (app) {
 
       const { tema } = request.body;
 
-      // Valida os valores aceitos
       if (!['light', 'dark', 'system'].includes(tema) && !byId.has(tema)) {
         return response.status(400).json({ erro: "Tema inválido." });
       }
@@ -113,13 +107,11 @@ module.exports = function (app) {
         if (!owned.length) return response.status(403).json({ erro: 'Tema ainda não desbloqueado.' });
       }
 
-      // Atualiza o banco de dados
       await request.db.query(
         `UPDATE users SET tema = ? WHERE id = ? AND tenant_id = ?`,
         [tema, userId, request.session.usuarioLogado.tenantId]
       );
 
-      // Atualiza na sessão se estiver guardando lá
       if (request.session.usuarioLogado) {
         request.session.usuarioLogado.tema = tema;
       }

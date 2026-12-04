@@ -20,7 +20,6 @@
 
         <div class="config-grid">
             
-            <!-- COLUNA ESQUERDA: Cartão de Perfil -->
             <aside class="perfil-card">
                 <div class="avatar-perfil">🐝</div>
                 <h3><%= usuario.nome %></h3>
@@ -60,7 +59,6 @@
                 </div>
             </aside>
 
-            <!-- COLUNA DIREITA: Formulário de Edição -->
             <section class="form-card">
                 <h3>Editar Informações</h3>
 
@@ -71,7 +69,6 @@
                     <div class="feedback-msg sucesso"><%= sucesso %></div>
                 <% } %>
 
-                <!-- SEÇÃO DE PREFERÊNCIA DE TEMA DA INTERFACE -->
                 <div class="appearance-panel">
                     <label for="seletor-tema">Aparência do Sistema</label>
                     <select id="seletor-tema" class="select-config" data-theme-select aria-describedby="appearance-feedback">
@@ -129,9 +126,7 @@
                 </form>
             </section>
 
-            <!-- Script de Validação de Senha e Troca de Tema -->
             <script>
-                // --- LÓGICA DE VALIDAÇÃO DE SENHAS ---
                 const inputSenha = document.getElementById('senha');
                 const inputConfirmar = document.getElementById('confirmar-senha');
                 const btnSalvar = document.getElementById('btn-salvar');

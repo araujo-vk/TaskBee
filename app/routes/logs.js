@@ -4,7 +4,6 @@ module.exports = function (app) {
   app.get("/logs", async function (req, res) {
     const usuario = req.session.usuarioLogado;
     
-    // Restringe o acesso apenas para Admin (1) ou Gestor (2)
     if (!possuiPerfil(usuario, 1, 2)) {
         return res.redirect('/erro/403');
     }

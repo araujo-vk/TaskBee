@@ -13,13 +13,14 @@ module.exports = function (app) {
         [novoNome, usuario.id, usuario.tenantId]
       );
 
-      // GRAVA O LOG AQUI
       await registrarLog(req.db, usuario.tenantId, usuario.id, 'Atualizar', 'Perfil', usuario.id, `Alterou o nome de perfil para: ${novoNome}`);
 
-      // Atualiza o nome na sessão também
       req.session.usuarioLogado.nome = novoNome;
-      
-      res.redirect("/perfil");
-    } catch (error) { /* ... */ }
+
+      return res.redirect("/perfil");
+    } catch (error) {
+      console.error('Erro ao atualizar perfil:', error);
+      return res.status(500).send('Não foi possível atualizar o perfil.');
+    }
   });
 };

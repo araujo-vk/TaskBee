@@ -1,5 +1,3 @@
-// Motivos vetoriais pequenos e repetíveis. As cores são fornecidas pela paleta.
-// Nenhum desenho depende de uma imagem externa ou aumenta a largura do layout.
 const bee = `<g><ellipse cx="0" cy="0" rx="11" ry="7"/><path d="M-4-6v12M3-6v12M10-2l5-4M10 2l5 4"/><path d="M-6-6c-13-20 13-20 8 0M-6 6c-13 20 13 20 8 0"/></g>`;
 const flower = `<g><path d="M0-5c-14-18-24 5-8 8-17 11 3 25 9 9 9 17 27-1 11-10 19-5 3-26-7-9"/><circle r="5"/></g>`;
 const leaf = `<g><path d="M-17 14C-23-10 0-19 18-17 20 4 9 23-17 14ZM-16 14 12-12M-7 5l-1-12M2-4l11 1"/></g>`;

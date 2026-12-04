@@ -1,4 +1,3 @@
-/* public/css/cadastro-empresa.css e cadastro.css */
 
 .container {
     width: 85%;
@@ -60,7 +59,7 @@
     padding: 11px;
     margin-top: 6px;
     background-color: var(--cor-amarelo);
-    color: #0a0a0a; /* Mantém o texto do botão amarelo sempre escuro */
+    color: #0a0a0a;
     font-weight: 700;
     font-size: 14px;
     font-family: var(--fonte-principal);

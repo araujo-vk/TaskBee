@@ -1,9 +1,6 @@
 CREATE DATABASE IF NOT EXISTS banco;
 USE banco;
 
--- Ambiente de demonstração: recria as tabelas do TaskBee e apaga os dados anteriores.
--- Faça backup antes de executar em um banco com informações que deseja preservar.
--- Preserve a cota do AskBee entre reinstalações para não reabrir o orçamento da feira.
 CREATE TABLE IF NOT EXISTS askbee_fair_usage (
     id TINYINT UNSIGNED PRIMARY KEY,
     text_calls INT UNSIGNED NOT NULL DEFAULT 0,
@@ -21,10 +18,6 @@ DROP TABLE IF EXISTS audit_logs, notifications, ai_insights, ai_messages,
   user_sessions, password_reset_tokens, pending_users, user_themes,
   users, departments, roles, tenants;
 SET FOREIGN_KEY_CHECKS = 1;
-
--- =================================================================
--- ESTRUTURA DO BANCO DE DADOS (COM MELHORIAS PARA TELAS FUTURAS)
--- =================================================================
 
 CREATE TABLE IF NOT EXISTS tenants (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -382,7 +375,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     user_id INT NOT NULL,
     title VARCHAR(150),
     message TEXT,
-    type VARCHAR(30) DEFAULT 'info', -- 'info', 'warning', 'success', 'danger'
+    type VARCHAR(30) DEFAULT 'info',
     link_url VARCHAR(255) NULL,
     is_read BOOLEAN DEFAULT FALSE,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -403,23 +396,16 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
--- =================================================================
--- DADOS FICTÍCIOS DE DEMONSTRAÇÃO
--- =================================================================
-
--- 1. TENANTS
 INSERT INTO tenants (id, name, cnpj, email, is_active) VALUES 
 (1, 'Ignis Tech Solutions', '12.345.678/0001-90', 'contato@ignis.com', TRUE),
 (2, 'Acme Corporation', '98.765.432/0001-10', 'contato@acme.com', TRUE);
 
--- 2. ROLES
 INSERT INTO roles (id, name) VALUES 
 (1, 'admin'),
 (2, 'gestor'),
 (3, 'tecnico'),
 (4, 'usuario');
 
--- 3. DEPARTMENTS
 INSERT INTO departments (id, tenant_id, name) VALUES 
 (1, 1, 'Tecnologia da Informação'),
 (2, 1, 'Recursos Humanos'),
@@ -431,7 +417,6 @@ INSERT INTO departments (id, tenant_id, name) VALUES
 (6, 1, 'Comercial'), (7, 1, 'Operações'), (8, 1, 'Diretoria'),
 (9, 2, 'Financeiro'), (10, 2, 'Recursos Humanos'), (11, 2, 'Tecnologia');
 
--- 4. USERS (Senha de todos: 123456)
 INSERT INTO users (id, tenant_id, name, email, password_hash, role_id, department_id, tema, is_active) VALUES 
 (1, 1, 'Administrador Geral', 'admin@ignis.com', '$2b$10$Vn6sj2nk1YWqZahHSKx/7uSX3JmZFVmXDDHt9..JwvcxONa5v.Ec.', 1, 1, 'dark', TRUE),
 (2, 1, 'Carlos Silva (Gestor TI)', 'gestor@ignis.com', '$2b$10$Vn6sj2nk1YWqZahHSKx/7uSX3JmZFVmXDDHt9..JwvcxONa5v.Ec.', 2, 1, 'light', TRUE),
@@ -450,7 +435,6 @@ INSERT INTO users (id, tenant_id, name, email, password_hash, role_id, departmen
 (13, 2, 'Rafael Pereira', 'rafael@acme.com', '$2b$10$Vn6sj2nk1YWqZahHSKx/7uSX3JmZFVmXDDHt9..JwvcxONa5v.Ec.', 3, 11, 'dark', TRUE, DATE_SUB(NOW(), INTERVAL 60 DAY)),
 (14, 2, 'Larissa Melo', 'larissa@acme.com', '$2b$10$Vn6sj2nk1YWqZahHSKx/7uSX3JmZFVmXDDHt9..JwvcxONa5v.Ec.', 4, 9, 'light', TRUE, DATE_SUB(NOW(), INTERVAL 15 DAY));
 
--- 5. PENDING USERS
 INSERT INTO pending_users (id, tenant_id, name, email, password_hash, role_id, department_id, status) VALUES 
 (1, 1, 'Fernando Mendes', 'fernando.mendes@ignis.com', '$2b$10$Vn6sj2nk1YWqZahHSKx/7uSX3JmZFVmXDDHt9..JwvcxONa5v.Ec.', 4, 2, 'pendente'),
 (2, 2, 'João Pedro', 'joao@acme.com', '$2b$10$Vn6sj2nk1YWqZahHSKx/7uSX3JmZFVmXDDHt9..JwvcxONa5v.Ec.', 4, 5, 'pendente');
@@ -467,7 +451,6 @@ INSERT INTO user_themes (tenant_id, user_id, theme_id, unlocked_at) VALUES
 (1, 4, 'first-ticket', DATE_SUB(NOW(), INTERVAL 2 DAY)),
 (2, 6, 'first-article-read', DATE_SUB(NOW(), INTERVAL 3 DAY));
 
--- 6. SECURITY & LOGS
 INSERT INTO password_reset_tokens (id, user_id, token, expires_at) VALUES 
 (1, 4, 'tok_abc123xyz_reset_pass_key', DATE_ADD(NOW(), INTERVAL 2 HOUR));
 
@@ -476,7 +459,6 @@ INSERT INTO login_logs (id, user_id, ip_address, login_at, success) VALUES
 (2, 3, '192.168.1.15', DATE_SUB(NOW(), INTERVAL 1 HOUR), TRUE),
 (3, 4, '177.20.10.5', DATE_SUB(NOW(), INTERVAL 30 MINUTE), TRUE);
 
--- 7. CLASSIFICATIONS (Categorias, Prioridades, Status)
 INSERT INTO ticket_categories (id, tenant_id, name, parent_id) VALUES 
 (1, 1, 'Hardware', NULL),
 (2, 1, 'Software', NULL),
@@ -500,7 +482,6 @@ INSERT INTO statuses (id, tenant_id, name) VALUES
 (4, 1, 'Fechado'),
 (5, 2, 'Aberto'), (6, 2, 'Em Andamento'), (7, 2, 'Resolvido'), (8, 2, 'Fechado');
 
--- 8. POLÍTICAS DE SLA
 INSERT INTO sla_policies (id, tenant_id, name, priority_id, response_time_minutes, resolution_time_minutes) VALUES 
 (1, 1, 'SLA Crítica - 15min / 2h', 4, 15, 120),
 (2, 1, 'SLA Alta - 1h / 4h', 3, 60, 240),
@@ -511,7 +492,6 @@ INSERT INTO sla_policies (id, tenant_id, name, priority_id, response_time_minute
 (7, 2, 'SLA Alta - 1h / 4h', 7, 60, 240),
 (8, 2, 'SLA Crítica - 15min / 2h', 8, 15, 120);
 
--- 9. CATÁLOGO DE SERVIÇOS
 INSERT INTO service_categories (id, tenant_id, name, icon) VALUES 
 (1, 1, 'Equipamentos e Periféricos', 'laptop'),
 (2, 1, 'Acessos e Permissões', 'key'),
@@ -529,14 +509,12 @@ INSERT INTO services (id, tenant_id, name, description, icon, is_active, service
 (7, 2, 'Preparação de Notebook', 'Instalação e entrega de notebook corporativo', 'laptop', TRUE, 5, 5),
 (8, 2, 'Recuperação de Acesso', 'Redefinição de senha e recuperação de acesso', 'key', TRUE, 6, 7);
 
--- 10. TICKETS
 INSERT INTO tickets (id, tenant_id, title, description, type, category_id, priority_id, status_id, service_id, requester_id, assigned_to, created_at) VALUES 
 (1, 1, 'Impressora do RH travou papel', 'A impressora HP no 2º andar do RH não está imprimindo.', 'incidente', 4, 2, 1, NULL, 4, NULL, DATE_SUB(NOW(), INTERVAL 2 DAY)),
 (2, 1, 'Solicitação de monitor adicional', 'Preciso de um segundo monitor para desenvolvimento.', 'requisicao', 1, 1, 2, 1, 4, 3, DATE_SUB(NOW(), INTERVAL 1 DAY)),
 (3, 1, 'ERP instável e gerando erro 500', 'Ao gerar relatórios mensais o sistema trava.', 'problema', 2, 4, 1, NULL, 4, 3, DATE_SUB(NOW(), INTERVAL 3 HOUR)),
 (4, 1, 'Manutenção preventiva no Switch Core', 'Atualização do firmware dos switches de borda.', 'mudanca', 3, 3, 3, NULL, 1, 2, DATE_SUB(NOW(), INTERVAL 5 DAY));
 
--- Sessenta chamados adicionais, com períodos, equipes, prioridades e estados variados.
 INSERT INTO tickets (id, tenant_id, title, description, type, category_id, priority_id, status_id, service_id, requester_id, assigned_to, created_at, closed_at)
 SELECT n + 5,
   CASE WHEN n < 45 THEN 1 ELSE 2 END,
@@ -574,7 +552,6 @@ FROM (
 ) numbers;
 UPDATE tickets SET closed_at = DATE_SUB(NOW(), INTERVAL 3 DAY) WHERE id = 4;
 
--- 11. SLA TRACKING
 INSERT INTO sla_tracking (id, tenant_id, ticket_id, sla_policy_id, response_due_at, resolution_due_at, responded_at, resolved_at, breached) VALUES 
 (1, 1, 1, 3, DATE_ADD(NOW(), INTERVAL 2 HOUR), DATE_ADD(NOW(), INTERVAL 22 HOUR), NULL, NULL, FALSE),
 (2, 1, 2, 4, DATE_SUB(NOW(), INTERVAL 18 HOUR), DATE_ADD(NOW(), INTERVAL 30 HOUR), DATE_SUB(NOW(), INTERVAL 20 HOUR), NULL, FALSE),
@@ -592,7 +569,6 @@ SELECT t.tenant_id, t.id, sp.id,
 FROM tickets t JOIN sla_policies sp ON sp.tenant_id = t.tenant_id AND sp.priority_id = t.priority_id
 WHERE t.id >= 5;
 
--- 12. TICKET COMMENTS & ATTACHMENTS & HISTORY
 INSERT INTO ticket_comments (id, tenant_id, ticket_id, user_id, comment, is_internal, created_at) VALUES 
 (1, 1, 2, 3, 'Verificando o estoque de monitores Dell no almoxarifado.', FALSE, DATE_SUB(NOW(), INTERVAL 20 HOUR)),
 (2, 1, 2, 2, 'Aprovação financeira pendente para novo lote.', TRUE, DATE_SUB(NOW(), INTERVAL 18 HOUR));
@@ -605,8 +581,6 @@ SELECT t.tenant_id, t.id,
   MOD(t.id, 5) = 0, DATE_ADD(t.created_at, INTERVAL 45 MINUTE)
 FROM tickets t WHERE t.id >= 5 AND MOD(t.id, 3) <> 0;
 
--- Não há anexos fictícios: cada registro de anexo precisa corresponder a um arquivo real em storage/tickets.
-
 INSERT INTO ticket_history (id, tenant_id, ticket_id, field_changed, old_value, new_value, changed_by, changed_at) VALUES 
 (1, 1, 4, 'status', 'Em Andamento', 'Resolvido', 2, DATE_SUB(NOW(), INTERVAL 3 DAY));
 
@@ -617,7 +591,6 @@ SELECT t.tenant_id, t.id, 'status', 'Aberto', s.name,
 FROM tickets t JOIN statuses s ON s.id = t.status_id
 WHERE t.id >= 5 AND MOD(t.id, 4) <> 0;
 
--- 13. ATIVOS (CMDB)
 INSERT INTO asset_types (id, tenant_id, name) VALUES 
 (1, 1, 'Notebooks e Desktops'),
 (2, 1, 'Monitores'),
@@ -637,7 +610,6 @@ INSERT INTO assets (id, tenant_id, name, category, asset_type_id, serial_number,
 INSERT INTO asset_ticket_link (id, tenant_id, asset_id, ticket_id) VALUES 
 (1, 1, 2, 2), (2, 1, 4, 1), (3, 1, 3, 4), (4, 2, 8, 51);
 
--- 14. BASE DE CONHECIMENTO (KB)
 INSERT INTO kb_categories (id, tenant_id, name) VALUES 
 (1, 1, 'Perguntas Frequentes (FAQ)'),
 (2, 1, 'Rede e Acesso Remoto (VPN)'),
@@ -659,14 +631,12 @@ INSERT INTO kb_feedback (id, tenant_id, kb_article_id, user_id, is_helpful) VALU
 (2, 1, 2, 4, TRUE), (3, 1, 3, 7, TRUE), (4, 1, 4, 8, FALSE),
 (5, 1, 5, 10, TRUE), (6, 2, 7, 6, TRUE), (7, 2, 8, 14, TRUE);
 
--- 15. CHATBOT E INTELIGÊNCIA ARTIFICIAL
 INSERT INTO ai_classifications (id, tenant_id, ticket_id, suggested_category_id, suggested_priority_id, confidence_score, accepted) VALUES 
 (1, 1, 3, 2, 4, 94.50, TRUE);
 
 INSERT INTO ai_conversations (id, tenant_id, user_id, started_at, ended_at, resulted_in_ticket_id) VALUES 
 (1, 1, 4, DATE_SUB(NOW(), INTERVAL 3 HOUR), DATE_SUB(NOW(), INTERVAL 2 HOUR), 3);
 
--- 15. CHATBOT E INTELIGÊNCIA ARTIFICIAL - AI MESSAGES
 INSERT INTO ai_messages (id, tenant_id, conversation_id, sender, message, sent_at) VALUES 
 (1, 1, 1, 'user', 'Olá, estou tentando usar o ERP mas está dando erro.', DATE_SUB(NOW(), INTERVAL 3 HOUR)),
 (2, 1, 1, 'ai', 'Sinto muito pelo inconveniente! Qual é o código de erro exibido na tela?', DATE_SUB(NOW(), INTERVAL 179 MINUTE)),
@@ -677,7 +647,6 @@ INSERT INTO ai_insights (id, tenant_id, insight_text, category) VALUES
 (1, 1, 'Houve um aumento de 25% nos chamados sobre estabilidade do ERP na última semana.', 'Tendência de Falhas'),
 (2, 1, '85% das dúvidas sobre VPN são resolvidas diretamente pelo artigo #1 da Base de Conhecimento.', 'Eficiência de Autoatendimento');
 
--- 16. NOTIFICAÇÕES E POP-UPS
 INSERT INTO notifications (id, tenant_id, user_id, title, message, type, link_url, is_read) VALUES 
 (1, 1, 4, 'Atualização no Chamado #2', 'O técnico Roberto adicionou um comentário no seu chamado.', 'info', '/chamados/2', FALSE),
 (2, 1, 3, 'Novo Chamado Atribuído', 'O chamado #3 foi atribuído a você.', 'warning', '/chamados/3', TRUE);
@@ -691,7 +660,6 @@ SELECT t.tenant_id, t.requester_id,
   DATE_ADD(t.created_at, INTERVAL 2 HOUR)
 FROM tickets t WHERE t.id >= 5 AND MOD(t.id, 4) = 0;
 
--- 17. AUDITORIA
 INSERT INTO audit_logs (id, tenant_id, user_id, action, entity, entity_id, details) VALUES 
 (1, 1, 1, 'CREATE_USER', 'users', 4, 'Usuário Ana Souza criado no departamento RH.'),
 (2, 1, 2, 'UPDATE_TICKET_STATUS', 'tickets', 4, 'Status alterado para Resolvido por Carlos Silva.');

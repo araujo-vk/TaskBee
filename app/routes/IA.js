@@ -1,10 +1,3 @@
-/*
-Páginas contidas aqui:
-
-Chatbot: /IA (Técnico/Gestor/Solicitante)
-Relatorios de IA: /IA/relatorios (Gestor)
-
-*/
 
 const { rank, generate, webEnabled } = require('../../config/askBee');
 const { recommendTicket } = require('../../config/ticketRecommendations');

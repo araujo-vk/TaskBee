@@ -1,5 +1,4 @@
 module.exports = function (app) {
-  // Exibição e leitura das políticas de SLA
   app.get("/gestao-sla", async function (request, response) {
     try {
       const userId = request.session.usuarioLogado && request.session.usuarioLogado.id;
@@ -36,7 +35,6 @@ module.exports = function (app) {
     }
   });
 
-  // Atualização ou adição de regras de SLA
   app.post("/gestao-sla/salvar", async function (request, response) {
     try {
       const userId = request.session.usuarioLogado && request.session.usuarioLogado.id;

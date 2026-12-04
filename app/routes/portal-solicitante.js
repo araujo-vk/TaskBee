@@ -7,7 +7,6 @@ module.exports = function (app) {
     }
 
     try {
-      // Busca apenas os chamados criados por este solicitante
       const [chamados] = await request.db.query(`
         SELECT 
           t.id,

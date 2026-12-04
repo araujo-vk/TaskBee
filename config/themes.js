@@ -1,5 +1,3 @@
-// Cada paleta controla a interface inteira. Ordem: fundo, card, navegação,
-// ação, cor complementar e terceiro acento. O texto é calculado por contraste.
 const { background } = require('./themePatterns');
 const seasonal = [
   ['2026-12', 'Colmeia de Natal', 'dark', 'christmas', '#260e13','#401d25','#144332','#ff7d86','#70d9a4','#fff8ea'],

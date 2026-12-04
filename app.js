@@ -20,12 +20,10 @@ if (process.env.NODE_ENV === 'production') {
   app.set('trust proxy', 1);
 }
 
-// 1. Middlewares de requisição
 app.use(express.urlencoded({ extended: true, limit: '4mb' }));
 app.use(express.json());
 app.use(cabecalhosSeguranca);
 
-// 2. SESSÃO VEM ANTES DA AUTENTICAÇÃO!
 app.use(session({
   store: new MySqlSessionStore(db),
   secret: sessionSecret,
@@ -40,29 +38,21 @@ app.use(session({
 }));
 app.use(protegerRequisicoes);
 
-// ... (Seus outros imports e configurações iniciais)
 
-// 3. O banco precisa estar disponível antes da autenticação para validar
-// sessões antigas e contas que foram desativadas.
 app.use(bancoMiddleware);
 app.use(validarSessao);
 
-// REMOVIDO: A linha require('./app/routes/index')(app); foi apagada 
-// para evitar que a rota index seja carregada duas vezes, já que o loop fará isso.
 
 const fs = require('fs');
 const path = require('path');
 
-// Caminho absoluto para a pasta de rotas
 const routesPath = path.join(__dirname, 'app/routes');
 
-// A autorização executa após o Express identificar uma rota existente.
 const registrarRotas = Object.fromEntries(['get', 'post'].map(metodo => [
   metodo,
   (caminho, ...handlers) => app[metodo](caminho, autorizarRota, themeProgress, ...handlers)
 ]));
 
-// Lê todos os arquivos dentro da pasta
 fs.readdirSync(routesPath)
   .filter(file => file.endsWith('.js') && file !== 'error.js')
   .sort()
@@ -76,7 +66,6 @@ fs.readdirSync(routesPath)
     }
   });
 
-// Rotas de fallback e tratamento de erros precisam ser registradas após as rotas da aplicação.
 require(path.join(routesPath, 'error.js'))(app);
 
 const porta = Number(process.env.PORT || 3000);

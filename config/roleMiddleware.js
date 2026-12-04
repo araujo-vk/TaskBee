@@ -1,4 +1,3 @@
-// Middleware centralizado para autenticação e autorização.
 
 function obterUsuario(req) {
   return req.session && req.session.usuarioLogado

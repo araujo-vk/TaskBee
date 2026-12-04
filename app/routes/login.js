@@ -16,7 +16,6 @@ module.exports = function (app) {
     }
 
     try {
-      // 1. Busca a empresa pelo CNPJ
       const [empresa] = await req.db.query("SELECT id FROM tenants WHERE cnpj = ?", [cnpj_empresa]);
       
       if (empresa.length === 0) {
@@ -24,7 +23,6 @@ module.exports = function (app) {
         return res.render("login", { erro: "Empresa não encontrada." });
       }
 
-      // 2. Busca o usuário pelo email E pelo ID da empresa
       const tenantId = empresa[0].id;
       const [usuario] = await req.db.query(
         "SELECT * FROM users WHERE email = ? AND tenant_id = ? AND is_active = TRUE", 
@@ -36,7 +34,6 @@ module.exports = function (app) {
         return res.render("login", { erro: "Email ou senha incorretos." });
       }
 
-      // 3. Compara a senha digitada com o hash criptografado salvo no banco
       const senhaValida = await bcrypt.compare(senha, usuario[0].password_hash);
 
       if (!senhaValida) {
@@ -54,7 +51,6 @@ module.exports = function (app) {
         [usuario[0].id, req.ip]
       );
 
-      // Regenera o identificador da sessão após o login e usa um formato único.
       req.session.regenerate((erroSessao) => {
         if (erroSessao) {
           console.error("Erro ao criar sessão:", erroSessao);
@@ -92,7 +88,6 @@ module.exports = function (app) {
     }
   });
 
-  // Rota para sair do sistema (Logout)
   function logout(req, res) {
     req.session.destroy((erro) => {
       if (erro) {

@@ -6,14 +6,12 @@ main, body {
     color: var(--texto-principal, #1e293b);
 }
 
-/* Container Principal */
 .container {
     max-width: 1200px;
     margin: 40px auto 30px auto;
     padding: 0 20px;
 }
 
-/* Cabeçalho da Página */
 .container h1 {
     font-size: 2.2rem;
     color: var(--texto-principal, #1e293b);
@@ -41,7 +39,6 @@ main, body {
     text-decoration: underline;
 }
 
-/* Seção de Funcionalidades (Grid de Recursos) */
 .features {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -81,7 +78,6 @@ main, body {
     flex-grow: 1;
 }
 
-/* Seção O Projeto */
 .projeto {
     max-width: 1200px;
     margin: 0 auto 60px auto;
@@ -115,7 +111,6 @@ main, body {
     margin-bottom: 20px;
 }
 
-/* Equipe de Desenvolvimento */
 .team {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -149,8 +144,6 @@ main, body {
     font-weight: 500;
 }
 
-/* --- SUPORTE AO TEMA ESCURO (DARK MODE) --- */
-/* Paletas de cor centralizadas em config/themes.js. */
 
 :root.dark-mode .projeto,
 body.dark-mode .projeto {
@@ -164,7 +157,6 @@ body.dark-mode .team-member {
     border-color: var(--borda-elemento);
 }
 
-/* --- RESPONSIVIDADE MOBILE --- */
 @media (max-width: 768px) {
     .container {
         margin: 25px auto 20px auto;

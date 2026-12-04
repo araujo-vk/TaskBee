@@ -21,7 +21,6 @@ const ticketTypes = [
   { id: 'outro', name: 'Outro' }
 ];
 
-// Os termos complementam os nomes das categorias existentes na empresa.
 const categoryHints = [
   { names: /\bhardware\b/i, terms: 'computador notebook monitor teclado mouse bateria fonte' },
   { names: /impressor|impress[aã]o|perif[eé]rico/i, terms: 'impressora impressoras impressão imprimir toner cartucho scanner' },

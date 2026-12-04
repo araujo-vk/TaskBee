@@ -85,7 +85,7 @@
           if (controller.signal.aborted) return;
           suggestions = result;
           showSuggestions();
-        } catch { /* O formulário continua disponível para preenchimento manual. */ }
+        } catch {}
       }, 1000);
     }
 

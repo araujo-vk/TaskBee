@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= titulo %> - TaskBee</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/documentos-legais.css">
+    <link rel="icon" href="/TaskBee-Icon.ico">
+    <%- include('partials/appearance') %>
+</head>
+<body>
+    <%- include('partials/header') %>
+    <main id="conteudo-principal" class="documento-legal">
+        <h1><%= titulo %></h1>
+        <%- include(documento) %>
+        <nav class="documento-legal-links" aria-label="Páginas relacionadas">
+            <a href="<%= outroDocumento.href %>"><%= outroDocumento.titulo %></a>
+            <a href="/cadastro">Cadastro de usuário</a>
+            <a href="/cadastro-empresa">Cadastro de empresa</a>
+        </nav>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

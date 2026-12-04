@@ -211,7 +211,7 @@ Após o login, administradores e gestores são encaminhados ao Dashboard; técni
 
 | Área | Quem pode acessar |
 | --- | --- |
-| `/index`, `/sobre`, `/login`, `/cadastro`, `/cadastro-empresa`, `/erro/:codigo` | Visitantes e usuários autenticados |
+| `/index`, `/sobre`, `/login`, `/cadastro`, `/cadastro-empresa`, `/politica-de-privacidade`, `/termos-de-uso`, `/erro/:codigo` | Visitantes e usuários autenticados |
 | `/chamados`, `/chamados/novo`, `/chamados/:id`, `/portal-solicitante` | Todos os perfis autenticados; solicitantes consultam apenas seus próprios chamados |
 | `/catalogo-servicos`, `/base-de-conhecimento`, `/notificacoes`, `/configuracoes-user` | Todos os perfis autenticados, dentro da própria empresa |
 | `/dashboard`, `/gestao-ativos` | Administrador, gestor e técnico |

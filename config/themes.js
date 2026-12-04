@@ -48,6 +48,13 @@ function accessible(color, background) {
 }
 function palette([id,name,mode,pattern,bg,surface,nav,accent,secondary,tertiary],group) {
   const text=ink(surface), muted=mix(text,surface,.23);
+  const link = accessible(accent,surface);
+  const lightHoneycomb = pattern === 'honeycomb' && mode === 'light';
+  const patternColors = {
+    primary: lightHoneycomb ? accent : link,
+    secondary: lightHoneycomb ? mix(bg, secondary, .3) : secondary,
+    tertiary
+  };
   return { id,name,mode,pattern,group,bg,surface,nav,accent,secondary,tertiary,
     tokens: {
       'bg-site':bg,'bg-cartao':surface,'bg-header':nav,'bg-footer':mix(bg,surface,.5),
@@ -55,7 +62,7 @@ function palette([id,name,mode,pattern,bg,surface,nav,accent,secondary,tertiary]
       'texto-principal':text,'texto-secundario':muted,'texto-navegacao':ink(nav),
       'texto-nav-suave':mix(ink(nav),nav,.2),'texto-botao':ink(accent),
       'cor-amarelo':accent,'cor-laranja':secondary,'acento-terciario':tertiary,
-      'cor-link':accessible(accent,surface),'cor-link-secundaria':accessible(secondary,surface),
+      'cor-link':link,'cor-link-secundaria':accessible(secondary,surface),
       'borda-elemento':mix(surface,text,.21),'borda-forte':mix(surface,text,.4),
       'bg-acento':mix(surface,accent,.12),'bg-secundario':mix(surface,secondary,.1),
       'cor-preto':text,'cor-branco':surface,
@@ -64,7 +71,7 @@ function palette([id,name,mode,pattern,bg,surface,nav,accent,secondary,tertiary]
       'estado-alerta':accessible(mode==='dark'?'#f6cf80':'#946011',surface),
       'estado-erro':accessible(mode==='dark'?'#ffacaf':'#b33142',surface),
       'estado-info':accessible(mode==='dark'?'#a3ceff':'#315fad',surface),
-      'padrao-fundo':background(pattern,{primary:accessible(accent,surface),secondary,tertiary}),
+      'padrao-fundo':background(pattern,patternColors),
       'padrao-opacidade':mode==='dark'?'.18':'.14'
     }
   };

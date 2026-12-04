@@ -4,6 +4,8 @@ const rotasPublicas = new Set([
   '/login',
   '/cadastro',
   '/cadastro-empresa',
+  '/politica-de-privacidade',
+  '/termos-de-uso',
   '/index',
   '/',
   '/sobre'

@@ -1,0 +1,54 @@
+.form-container .cadastro-documentos {
+    margin: 2px 0 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--borda-elemento);
+    color: var(--texto-secundario);
+    font-size: .82rem;
+    overflow-wrap: anywhere;
+}
+
+.form-container .cadastro-documentos a {
+    display: inline;
+    color: var(--cor-link);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.documento-legal {
+    width: min(760px, calc(100% - 32px));
+    margin: clamp(20px, 4vw, 48px) auto;
+    padding: clamp(18px, 5vw, 42px);
+    background: var(--bg-cartao);
+    border: 1px solid var(--borda-elemento);
+    border-radius: var(--raio-card);
+    box-shadow: var(--sombra-suave);
+}
+
+.documento-legal h1 {
+    margin: 0;
+    font-size: clamp(1.65rem, 4vw, 2.4rem);
+}
+
+.documento-legal h2 {
+    margin: 1.6em 0 .4em;
+    font-size: 1.15rem;
+}
+
+.documento-legal p {
+    margin: 0 0 .85em;
+    color: var(--texto-secundario);
+}
+
+.documento-legal h1 + p {
+    margin-top: .8em;
+}
+
+.documento-legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--borda-elemento);
+}

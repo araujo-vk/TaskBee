@@ -6,6 +6,7 @@
     <title>Cadastro - TaskBee</title>
     <link rel="stylesheet" href="/css/global.css">
     <link rel="stylesheet" href="/css/cadastro.css">
+    <link rel="stylesheet" href="/css/documentos-legais.css">
     <link rel="shortcut icon" type="image/x-icon" href="/TaskBee-Icon.ico">
     <%- include('partials/appearance') %>
 </head>
@@ -33,6 +34,7 @@
                 <label for="senha">Senha:</label>
                 <input type="password" id="senha" name="senha" required>
 
+                <%- include('partials/documentos-cadastro') %>
                 <button type="submit">Cadastrar</button>
             </form>
         </div>

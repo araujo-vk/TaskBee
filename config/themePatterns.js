@@ -7,7 +7,19 @@ const star = `<path d="M0-10 3-3 10 0 3 3 0 10-3 3-10 0-3-3Z"/>`;
 const flight = `<path stroke-dasharray="2 6" d="M8 176c38-38 75 22 113-7s-32-45-19-15 74 45 113-3"/>`;
 const confetti = `<path d="m18 30 6 9m95-24-4 10m55 90 8-4m67 73 6 8m-190-49-6 7"/><circle cx="90" cy="91" r="2"/><circle cx="205" cy="33" r="3"/>`;
 const motifs = {
-  honeycomb: `<g opacity=".7"><path d="M0 28 16 0h32l16 28-16 28H16ZM64 28 80 0h32l16 28-16 28H80ZM128 28 144 0h32l16 28-16 28h-32ZM32 84 48 56h32l16 28-16 28H48ZM96 84 112 56h32l16 28-16 28h-32ZM160 84 176 56h32l16 28-16 28h-32"/></g><g transform="translate(160 164) rotate(-20)">${bee}</g>`,
+  honeycomb: `
+    <path d="M62 50 72 32H92L102 50 92 68H72Z M92 104 102 86H122L132 104 122 122H102Z"
+      fill="SECONDARY" stroke="none" opacity=".25"/>
+    <g opacity=".72" stroke-width="1.15">
+      <path d="M32 68 42 50H62L72 32H92L102 50H122L132 68 122 86 132 104 122 122H102L92 104H72L62 122H42L32 104 42 86Z"/>
+      <path d="M62 50 72 68 62 86H42 M72 68H92L102 50 M92 68 102 86H122 M102 86 92 104 M62 86 72 104"/>
+    </g>
+    <g stroke="SECONDARY" opacity=".62">
+      <path d="M166 49 172 39H184L190 49 184 59H172Z"/>
+      <circle cx="178" cy="49" r="1.25" fill="SECONDARY" stroke="none"/>
+      <path d="M123 152c14 10 34 1 41-11" stroke-dasharray="1 5"/>
+    </g>
+    <g transform="translate(181 125) rotate(-24) scale(.9)" opacity=".87">${bee}</g>`,
   christmas: `<g transform="translate(52 57)"><path d="m0-33-21 28h12L-29 19h58L9-5h12ZM0 19v13"/><circle cx="-7" cy="0" r="2"/><circle cx="8" cy="12" r="2"/></g><g stroke="SECONDARY" transform="translate(180 131)"><circle r="17"/><path d="M-5-16v-7H5v7M-11-7 12 6M-8 6l16 4"/></g><g transform="translate(185 34)">${star}</g>${flight}`,
   tropical: `<g transform="translate(55 52)"><circle r="14"/><path d="M0-23v-7M0 23v7M-23 0h-7M23 0h7M16-16l5-5M-16 16l-5 5M16 16l5 5M-16-16l-5-5"/></g><path stroke="SECONDARY" d="M130 144q16-15 32 0t32 0t32 0M130 157q16-15 32 0t32 0t32 0"/><path d="M160 83q12-32 8-52m0 0q-15-18-30-5m30 5q22-15 33 0m-33 0q-12-5-18 13"/>`,
   carnival: `<g transform="translate(65 67) rotate(-15)"><path d="M-32-14q16-11 32 0 16-11 32 0l-5 26Q13 24 0 9-13 24-27 12ZM-20-3q8-9 14 0-7 8-14 0ZM6-3q8-9 14 0-7 8-14 0Z"/></g><path stroke="SECONDARY" d="M170 45c-30 26 37 23 8 50s40 16 15 46"/><g stroke="TERTIARY">${confetti}</g>`,
